@@ -1,4 +1,8 @@
 import InputMask from "react-input-mask";
+import { ICONS } from "../../icons";
+
+export const FIELD_CLASS =
+    "block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded";
 
 const InputField = ({
     id,
@@ -14,28 +18,38 @@ const InputField = ({
     minLength,
     maxLength,
     className = "",
+    icon,
     ...props
 }) => {
     const InputComponent = mask ? InputMask : "input";
+    const Icon = icon ? ICONS[icon] : null;
 
     return (
         <div>
             <label htmlFor={id} className="block text-sm font-medium text-gray-700">{label}</label>
-            <InputComponent
-                type={type}
-                id={id}
-                name={name}
-                placeholder={placeholder}
-                required={required}
-                defaultValue={defaultValue}
-                mask={mask}
-                pattern={pattern}
-                title={title}
-                minLength={minLength}
-                maxLength={maxLength}
-                className={`mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 ${className}`}
-                {...props}
-            />
+            <div className="relative mt-1">
+                <InputComponent
+                    type={type}
+                    id={id}
+                    name={name}
+                    placeholder={placeholder}
+                    required={required}
+                    defaultValue={defaultValue}
+                    mask={mask}
+                    pattern={pattern}
+                    title={title}
+                    minLength={minLength}
+                    maxLength={maxLength}
+                    className={`${FIELD_CLASS} ${Icon ? "pl-10" : ""} ${className}`}
+                    {...props}
+                />
+                {Icon && (
+                    <Icon
+                        aria-hidden="true"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-600"
+                    />
+                )}
+            </div>
         </div>
     );
 };

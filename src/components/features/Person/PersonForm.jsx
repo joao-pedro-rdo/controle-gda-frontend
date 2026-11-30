@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Checkbox, useToast } from "@chakra-ui/react";
 import client from "../../../services/client";
+import { ICONS } from "../../icons";
 import FormSection from "../Visitor/FormSection";
 import ImageCapture from "../Visitor/ImageCapture";
 import InputField from "../Visitor/InputField";
@@ -20,7 +21,7 @@ const VEHICLE_RULES = {
 };
 
 const selectClass =
-    "mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500";
+    "mt-1 block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded";
 
 // Cadastro e edição de militar ou permissionário.
 const PersonForm = ({ kind, id }) => {
@@ -119,7 +120,7 @@ const PersonForm = ({ kind, id }) => {
         }
     };
 
-    if (loadError) return <p className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{loadError}</p>;
+    if (loadError) return <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-800">{loadError}</p>;
     if (isEdit && !person) return <p className="text-gray-600">Carregando...</p>;
 
     const value = person || {};
@@ -128,12 +129,12 @@ const PersonForm = ({ kind, id }) => {
     return (
         <div className="space-y-6">
             {isEdit && !value.active && (
-                <p className="bg-orange-100 text-orange-900 font-semibold rounded-lg p-4">
+                <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4">
                     Cadastro inativo: o QR não registra entrada nem saída.
                 </p>
             )}
             {isEdit && !value.CPF && (
-                <p className="bg-yellow-100 text-yellow-900 rounded-lg p-4">
+                <p className="bg-warning-100 text-warning-900 rounded-lg p-4">
                     CPF pendente. Se o CPF informado já for de outro militar, os veículos passam para ele.
                 </p>
             )}
@@ -144,7 +145,7 @@ const PersonForm = ({ kind, id }) => {
                 noValidate
                 className="bg-white shadow-sm border border-gray-200 rounded-lg p-6"
             >
-                <FormSection title="Dados Pessoais">
+                <FormSection title="Dados Pessoais" icon="nome">
                     {kind === "militar" && (
                         <>
                             <div>
@@ -156,13 +157,14 @@ const PersonForm = ({ kind, id }) => {
                                     ))}
                                 </select>
                             </div>
-                            <InputField id="warName" name="warName" label="Nome de Guerra" maxLength="100" defaultValue={value.warName} />
+                            <InputField id="warName" name="warName" label="Nome de Guerra" icon="nome" maxLength="100" defaultValue={value.warName} />
                         </>
                     )}
                     <InputField
                         id="completeName"
                         name="completeName"
                         label="Nome Completo"
+                        icon="nome"
                         maxLength="150"
                         defaultValue={value.completeName}
                         className="md:col-span-2"
@@ -171,6 +173,7 @@ const PersonForm = ({ kind, id }) => {
                         id="CPF"
                         name="CPF"
                         label="CPF"
+                        icon="documento"
                         mask="999.999.999-99"
                         inputMode="numeric"
                         placeholder="000.000.000-00"
@@ -179,6 +182,7 @@ const PersonForm = ({ kind, id }) => {
                     <InputField
                         id="driverLicense"
                         name="driverLicense"
+                        icon="documento"
                         label={withVehicle || value.vehicles?.length > 0 ? "CNH (obrigatória com veículo)" : "CNH"}
                         mask="99999999999"
                         maskChar={null}
@@ -190,6 +194,7 @@ const PersonForm = ({ kind, id }) => {
                         id="phoneNumber"
                         name="phoneNumber"
                         label="Telefone"
+                        icon="telefone"
                         maxLength="30"
                         inputMode="tel"
                         placeholder="(11) 99999-9999"
@@ -201,15 +206,15 @@ const PersonForm = ({ kind, id }) => {
                             <DestinationSelect label="Seção de Lotação" defaultValue={value.section || ""} />
                         </>
                     ) : (
-                        <InputField id="local" name="local" label="Local" maxLength="100" defaultValue={value.local || ""} />
+                        <InputField id="local" name="local" label="Local" icon="destino" maxLength="100" defaultValue={value.local || ""} />
                     )}
                 </FormSection>
 
-                <FormSection title="Foto">
+                <FormSection title="Foto" icon="foto">
                     {photo && !image && (
                         <div className="flex flex-col items-center gap-2">
                             <VisitorImage key={photo} imagePath={photo} alt={`Foto de ${value.completeName}`} boxSize="192px" />
-                            <Button size="sm" colorScheme="red" variant="outline" onClick={() => setRemoveImage(true)}>
+                            <Button size="sm" colorScheme="danger" variant="outline" leftIcon={<ICONS.excluir aria-hidden="true" />} onClick={() => setRemoveImage(true)}>
                                 Remover foto atual
                             </Button>
                         </div>
@@ -220,19 +225,20 @@ const PersonForm = ({ kind, id }) => {
                 </FormSection>
 
                 {!isEdit && (
-                    <FormSection title="Veículo">
+                    <FormSection title="Veículo" icon="veiculo">
                         <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                            <Checkbox isChecked={withVehicle} onChange={(e) => setWithVehicle(e.target.checked)} colorScheme="red" size="lg">
+                            <Checkbox isChecked={withVehicle} onChange={(e) => setWithVehicle(e.target.checked)} colorScheme="brand" size="lg">
                                 Cadastrar um veículo junto
                             </Checkbox>
                         </div>
                         {withVehicle && (
                             <>
-                                <InputField id="vehicleModel" name="vehicleModel" label="Modelo" maxLength="50" />
+                                <InputField id="vehicleModel" name="vehicleModel" label="Modelo" icon="veiculo" maxLength="50" />
                                 <InputField
                                     id="vehiclePlate"
                                     name="vehiclePlate"
                                     label="Placa"
+                                    icon="veiculo"
                                     placeholder="ABC1234 ou ABC1D23"
                                     maxLength="8"
                                     className="uppercase"
@@ -243,17 +249,19 @@ const PersonForm = ({ kind, id }) => {
                     </FormSection>
                 )}
 
-                <div className="flex flex-wrap items-center justify-end gap-3 mt-8 pt-4 border-t">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-3 mt-8 pt-4 border-t">
                     {isEdit && value.CPF && (
                         <Button
-                            colorScheme="green"
+                            colorScheme="brand"
                             variant="outline"
+                            leftIcon={<ICONS.qr aria-hidden="true" />}
+                            className="w-full sm:w-auto"
                             onClick={() => downloadQr(kind, value.CPF, `${config.label(value)}_${value.CPF}`)}
                         >
                             Baixar QR do crachá
                         </Button>
                     )}
-                    <Button type="submit" colorScheme="red" isLoading={saving} loadingText="Salvando...">
+                    <Button type="submit" colorScheme="brand" leftIcon={<ICONS.salvar aria-hidden="true" />} className="w-full sm:w-auto" isLoading={saving} loadingText="Salvando...">
                         {isEdit ? "Salvar Alterações" : `Cadastrar ${config.one}`}
                     </Button>
                 </div>

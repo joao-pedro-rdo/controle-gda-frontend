@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Box, Button, Image, Flex, Text, useToast } from '@chakra-ui/react';
 import Webcam from 'react-webcam';
+import { ICONS } from '../../icons';
 import client from '../../../services/client.js';
 
 function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
@@ -98,7 +99,7 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                 <div className="mb-3 relative">
                     {/* Modal da câmera com tamanho aumentado */}
                     <div
-                        className="border-2 border-dashed border-gray-300 rounded-md p-2 flex flex-col items-center w-full max-w-lg mx-auto"
+                        className="border-2 border-dashed border-gray-500 rounded-md p-2 flex flex-col items-center w-full max-w-lg mx-auto"
                     >
                         <Webcam
                             audio={false}
@@ -107,16 +108,20 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                             videoConstraints={videoConstraints}
                             className="w-full h-auto rounded"
                         />
-                        <div className="mt-3 flex justify-center gap-3">
+                        <div className="mt-3 flex flex-col sm:flex-row justify-center gap-3 w-full sm:w-auto">
                             <Button
-                                colorScheme="green"
+                                colorScheme="brand"
+                                leftIcon={<ICONS.camera aria-hidden="true" />}
+                                className="w-full sm:w-auto"
                                 onClick={capturePhoto}
                                 size="md"
                             >
                                 Tirar Foto
                             </Button>
                             <Button
-                                colorScheme="red"
+                                colorScheme="gray"
+                                leftIcon={<ICONS.cancelar aria-hidden="true" />}
+                                className="w-full sm:w-auto"
                                 onClick={() => setShowCamera(false)}
                                 size="md"
                             >
@@ -127,25 +132,29 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                 </div>
             ) : (
                 <div
-                    className="mb-3 w-48 h-64 bg-gray-100 rounded-md mx-auto flex items-center justify-center text-gray-500 border border-dashed border-gray-300"
+                    className="mb-3 w-48 h-64 bg-gray-100 rounded-md mx-auto flex items-center justify-center text-gray-600 border border-dashed border-gray-500"
                 >
                     <span className="text-center">Sem foto</span>
                 </div>
             )}
 
             {/* Botões para interação */}
-            <div className="flex justify-center gap-2 flex-wrap mt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 mt-2">
                 {!showCamera && (
                     <>
                         <Button
-                            colorScheme="blue"
+                            colorScheme="brand"
+                            leftIcon={<ICONS.camera aria-hidden="true" />}
+                            className="w-full sm:w-auto"
                             onClick={() => setShowCamera(true)}
                             size="sm"
                         >
                             Abrir Câmera
                         </Button>
                         <Button
-                            colorScheme="teal"
+                            colorScheme="brand"
+                            leftIcon={<ICONS.foto aria-hidden="true" />}
+                            className="w-full sm:w-auto"
                             onClick={() => fileInputRef.current.click()}
                             size="sm"
                         >
@@ -153,7 +162,9 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                         </Button>
                         {showImportFromSystem && ( // Renderiza condicionalmente
                             <Button
-                                colorScheme="purple"
+                                colorScheme="brand"
+                                leftIcon={<ICONS.foto aria-hidden="true" />}
+                                className="w-full sm:w-auto"
                                 onClick={importFromSurveillance}
                                 isLoading={isLoading}
                                 loadingText="Importando..."
@@ -164,7 +175,10 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                         )}
                         {preview && (
                             <Button
-                                colorScheme="red"
+                                colorScheme="danger"
+                                variant="outline"
+                                leftIcon={<ICONS.excluir aria-hidden="true" />}
+                                className="w-full sm:w-auto"
                                 onClick={() => {
                                     setPreview(null);
                                     onImageCapture(null); // Informa ao pai que a imagem foi removida

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useToast, Button, HStack, VStack, FormControl, FormLabel, Textarea } from "@chakra-ui/react";
+import { useToast, Button, Stack, VStack, FormControl, FormLabel, Textarea } from "@chakra-ui/react";
+import { ICONS } from "../../icons";
 import InputField from "../Visitor/InputField";
 import ImageUpload from "./ImageUpload";
 import { apiErrorMessage } from "../../../utils/validation";
@@ -77,6 +78,7 @@ export const PessoaNaoAutorizadaForm = ({
                     <FormLabel>Nome Completo</FormLabel>
                     <InputField
                         id="nome"
+                        icon="nome"
                         name="nome"
                         defaultValue={toEdit?.nome}
                         required
@@ -86,6 +88,7 @@ export const PessoaNaoAutorizadaForm = ({
                     <FormLabel>CPF</FormLabel>
                     <InputField
                         id="CPF"
+                        icon="documento"
                         name="CPF"
                         mask="999.999.999-99"
                         defaultValue={toEdit?.CPF}
@@ -110,10 +113,12 @@ export const PessoaNaoAutorizadaForm = ({
                     />
                 </FormControl>
 
-                <HStack spacing={4} justify="flex-end" pt="4">
+                <Stack direction={{ base: "column", sm: "row" }} spacing={4} justify="flex-end" pt="4">
                     <Button
                         colorScheme="gray"
                         variant="outline"
+                        leftIcon={<ICONS.cancelar aria-hidden="true" />}
+                        className="w-full sm:w-auto"
                         onClick={onClose}
                         disabled={loading}
                     >
@@ -121,13 +126,15 @@ export const PessoaNaoAutorizadaForm = ({
                     </Button>
                     <Button
                         type="submit"
-                        colorScheme="red"
+                        colorScheme="brand"
+                        leftIcon={<ICONS.salvar aria-hidden="true" />}
+                        className="w-full sm:w-auto"
                         isLoading={loading}
                         loadingText={toEdit ? "Atualizando..." : "Cadastrando..."}
                     >
                         {toEdit ? "Atualizar" : "Cadastrar"}
                     </Button>
-                </HStack>
+                </Stack>
             </VStack>
         </form>
     );

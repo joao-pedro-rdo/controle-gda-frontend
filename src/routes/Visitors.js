@@ -1,4 +1,5 @@
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
 import Unauthorized from "../components/Unauthorized";
 import VisitorForm from "../components/features/Visitor/VisitorForm";
 import UnauthorizedPanel from "../components/features/Visitor/UnauthorizedPanel";
@@ -14,21 +15,11 @@ const Visitors = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             <Navbar />
+            <PageHeader icon="visitante" title="Registro de Visitantes" subtitle="Preencha os dados para registrar a entrada de um visitante." />
 
-            <div className="bg-white shadow print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                        🛂 Registro de Visitantes
-                    </h1>
-                    <p className="mt-2 text-sm text-gray-600">
-                        Preencha os dados para registrar a entrada de um visitante.
-                    </p>
-                </div>
-            </div>
-
-            <div className="flex">
+            <div className="flex flex-col lg:flex-row">
                 <UnauthorizedPanel />
-                <div className="flex-1 ml-80">
+                <div className="flex-1 lg:ml-80">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                         <VisitorForm />
                     </div>

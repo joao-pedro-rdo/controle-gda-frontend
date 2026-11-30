@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Input } from "@chakra-ui/react";
+import { ICONS } from "../../icons";
 import client from "../../../services/client";
 import { PERSON_KINDS } from "../Person/personKinds";
 import { apiErrorMessage, digitsOnly, formatCpf } from "../../../utils/validation";
@@ -49,7 +50,7 @@ const OwnerPicker = ({ value, onChange }) => {
 
     const selected = value && people.find((p) => p.type === value.type && p.id === value.id);
 
-    if (error) return <p className="text-red-600">{error}</p>;
+    if (error) return <p className="text-danger-700">{error}</p>;
     if (selected) {
         return (
             <div className="flex flex-wrap items-center gap-3 bg-gray-50 rounded-lg p-3">
@@ -60,7 +61,7 @@ const OwnerPicker = ({ value, onChange }) => {
                         {selected.completeName} - CPF {selected.CPF ? formatCpf(selected.CPF) : "pendente"}
                     </span>
                 </span>
-                <Button size="sm" variant="outline" onClick={() => onChange(null)}>
+                <Button size="sm" variant="outline" leftIcon={<ICONS.transferir aria-hidden="true" />} onClick={() => onChange(null)}>
                     Trocar
                 </Button>
             </div>
@@ -76,6 +77,8 @@ const OwnerPicker = ({ value, onChange }) => {
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
                 bg="white"
+                borderColor="gray.500"
+                color="gray.900"
             />
             {search.trim().length >= 2 && (
                 <ul className="mt-2 border border-gray-200 rounded-lg divide-y bg-white">

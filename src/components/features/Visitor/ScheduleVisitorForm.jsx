@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { ICONS } from "../../icons";
 import client from "../../../services/client";
 import { Button, Checkbox, useToast } from "@chakra-ui/react";
 import FormSection from "./FormSection";
@@ -84,17 +85,18 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
     return (
         <form onSubmit={handleSubmit} noValidate className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
             {!isEdit && (
-                <div className="mb-4 bg-blue-50 border-l-4 border-blue-400 text-blue-800 p-4" role="alert">
+                <div className="mb-4 bg-brand-50 border-l-4 border-brand-500 text-brand-800 p-4" role="alert">
                     <p className="font-bold">Atenção</p>
                     <p>A foto do visitante será capturada pela guarda no momento da entrada.</p>
                 </div>
             )}
 
-            <FormSection title="Dados do Agendamento">
+            <FormSection title="Dados do Agendamento" icon="agendamento">
                 <InputField
                     id="scheduleDate"
                     name="scheduleDate"
                     label="Data"
+                    icon="data"
                     type="date"
                     required
                     min={localDateInput()}
@@ -104,17 +106,19 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                     id="scheduleTime"
                     name="scheduleTime"
                     label="Hora"
+                    icon="horario"
                     type="time"
                     required
                     defaultValue={scheduledAt ? localTimeInput(scheduledAt) : undefined}
                 />
             </FormSection>
 
-            <FormSection title="Dados Pessoais">
+            <FormSection title="Dados Pessoais" icon="nome">
                 <InputField
                     id="name"
                     name="name"
                     label="Nome Completo"
+                    icon="nome"
                     placeholder="Nome completo do visitante"
                     maxLength="150"
                     className="capitalize md:col-span-2"
@@ -125,6 +129,7 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                     id="idNumber"
                     name="idNumber"
                     label="CPF"
+                    icon="documento"
                     mask="999.999.999-99"
                     inputMode="numeric"
                     placeholder="000.000.000-00"
@@ -136,6 +141,7 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                     id="phoneNumber"
                     name="phoneNumber"
                     label="Telefone"
+                    icon="telefone"
                     mask="(99) 99999-9999"
                     placeholder="(11) 99999-9999"
                     title="Digite um telefone válido (DD) 9XXXX-XXXX"
@@ -144,12 +150,12 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                 />
             </FormSection>
 
-            <FormSection title="Dados do Veículo">
+            <FormSection title="Dados do Veículo" icon="veiculo">
                 <div className="col-span-1 md:col-span-2 lg:col-span-4">
                     <Checkbox
                         isChecked={onFoot}
                         onChange={(event) => setOnFoot(event.target.checked)}
-                        colorScheme="red"
+                        colorScheme="brand"
                         size="lg"
                     >
                         A pé (sem veículo)
@@ -161,6 +167,7 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                             id="carModel"
                             name="carModel"
                             label="Modelo"
+                            icon="veiculo"
                             maxLength="50"
                             required
                             defaultValue={toEdit?.carModel || undefined}
@@ -169,6 +176,7 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                             id="licensePlate"
                             name="licensePlate"
                             label="Placa"
+                            icon="veiculo"
                             placeholder="ABC1234 ou ABC1D23"
                             maxLength="8"
                             className="uppercase"
@@ -180,11 +188,12 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                 )}
             </FormSection>
 
-            <FormSection title="Dados do Destino">
+            <FormSection title="Dados do Destino" icon="destino">
                 <InputField
                     id="contactPerson"
                     name="contactPerson"
                     label="Contato"
+                    icon="contato"
                     maxLength="100"
                     required
                     defaultValue={toEdit?.contactPerson || undefined}
@@ -199,15 +208,17 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
                 />
             </FormSection>
 
-            <div className="flex items-center justify-end gap-3 mt-8 pt-4 border-t">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 mt-8 pt-4 border-t">
                 {isEdit && (
-                    <Button variant="outline" onClick={onCancel} isDisabled={isLoading}>
+                    <Button variant="outline" leftIcon={<ICONS.cancelar aria-hidden="true" />} className="w-full sm:w-auto" onClick={onCancel} isDisabled={isLoading}>
                         Cancelar
                     </Button>
                 )}
                 <Button
                     type="submit"
-                    colorScheme="red"
+                    colorScheme="brand"
+                    leftIcon={isEdit ? <ICONS.salvar aria-hidden="true" /> : <ICONS.agendamento aria-hidden="true" />}
+                    className="w-full sm:w-auto"
                     isLoading={isLoading}
                     loadingText={isEdit ? "Salvando..." : "Agendando..."}
                 >

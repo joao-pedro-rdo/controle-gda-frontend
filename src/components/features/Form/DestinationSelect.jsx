@@ -21,7 +21,7 @@ const DestinationSelect = ({ id = "section", name = "section", label = "Seção"
                 defaultValue={defaultValue}
                 required={required}
                 disabled={loading}
-                className="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 disabled:bg-gray-100"
+                className="mt-1 block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded disabled:bg-gray-100"
             >
                 <option value="">{loading ? "Carregando..." : "Selecione..."}</option>
                 {options.map((destination) => (

@@ -11,6 +11,7 @@ import {
     ModalCloseButton,
     useDisclosure,
 } from "@chakra-ui/react";
+import { ICONS } from "../../icons";
 
 export const PhotoCapture = ({ onImageCapture }) => {
     const { isOpen, onOpen, onClose } = useDisclosure();
@@ -68,7 +69,7 @@ export const PhotoCapture = ({ onImageCapture }) => {
 
     return (
         <Box>
-            <Button colorScheme="blue" onClick={handleOpen}>
+            <Button colorScheme="brand" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={handleOpen}>
                 Capturar Foto
             </Button>
 
@@ -88,7 +89,7 @@ export const PhotoCapture = ({ onImageCapture }) => {
                                 />
                                 <canvas ref={canvasRef} style={{ display: "none" }} />
                             </Box>
-                            <Button colorScheme="green" onClick={capturePhoto}>
+                            <Button colorScheme="brand" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={capturePhoto}>
                                 Tirar Foto
                             </Button>
                         </VStack>

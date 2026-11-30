@@ -1,12 +1,16 @@
 import { useState, useRef, useEffect } from "react";
-import { Box, Button, Image, IconButton, HStack } from "@chakra-ui/react";
-import { MdClose, MdImage } from "react-icons/md";
+import { Box, Button, Image, IconButton, HStack, useToast } from "@chakra-ui/react";
+import { ICONS } from "../../icons";
 import { PhotoCapture } from "./PhotoCapture";
 
 const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
     const [previewImage, setPreviewImage] = useState(null);
     const [imageBase64, setImageBase64] = useState("");
     const fileInputRef = useRef(null);
+    const toast = useToast();
+
+    const showError = (description) =>
+        toast({ description, status: "error", duration: 5000, isClosable: true });
 
     useEffect(() => {
         if (currentImage) {
@@ -18,12 +22,12 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
         const file = e.target.files[0];
         if (file) {
             if (!file.type.startsWith("image/")) {
-                alert("Por favor, selecione apenas arquivos de imagem");
+                showError("Por favor, selecione apenas arquivos de imagem");
                 return;
             }
 
             if (file.size > 5 * 1024 * 1024) {
-                alert("A imagem deve ter no máximo 5MB");
+                showError("A imagem deve ter no máximo 5MB");
                 return;
             }
 
@@ -78,13 +82,14 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
                         maxHeight="200px"
                         objectFit="cover"
                         border="2px solid"
-                        borderColor="gray.200"
+                        borderColor="gray.300"
                         borderRadius="md"
                     />
                     <IconButton
-                        icon={<MdClose />}
+                        icon={<ICONS.excluir aria-hidden="true" />}
+                        aria-label="Remover imagem"
                         size="sm"
-                        colorScheme="red"
+                        colorScheme="danger"
                         position="absolute"
                         top={-2}
                         right={-2}
@@ -94,16 +99,16 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
             )}
 
             {!previewImage && (
-                <div className="w-full h-48 bg-gray-100 rounded-md flex items-center justify-center border-2 border-dashed border-gray-300 mb-4">
-                    <p className="text-sm text-gray-500">Sem imagem</p>
+                <div className="w-full h-48 bg-gray-100 rounded-md flex items-center justify-center border-2 border-dashed border-gray-500 mb-4">
+                    <p className="text-sm text-gray-600">Sem imagem</p>
                 </div>
             )}
 
             <HStack spacing={2} mt={2}>
                 <Button
-                    leftIcon={<MdImage />}
+                    leftIcon={<ICONS.foto aria-hidden="true" />}
                     onClick={openFileSelector}
-                    colorScheme="blue"
+                    colorScheme="brand"
                     variant="outline"
                     size="sm"
                 >

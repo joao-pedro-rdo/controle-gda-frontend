@@ -1,15 +1,13 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import client from "../../../services/client";
-import InputMask from "react-input-mask";
 import { Button, Checkbox, useToast, Alert, AlertIcon, Box } from "@chakra-ui/react";
+import { ICONS } from "../../icons";
 import ImageCapture from "./ImageCapture";
+import InputField from "./InputField";
 import ColorSelect from "../Form/ColorSelect";
 import DestinationSelect from "../Form/DestinationSelect";
 import { apiErrorMessage, digitsOnly, isValidCpf, validateFields } from "../../../utils/validation";
-
-const inputClass =
-    "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500";
 
 const VisitorForm = () => {
     const navigate = useNavigate();
@@ -173,106 +171,105 @@ const VisitorForm = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {/* Dados Pessoais */}
                 <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Dados Pessoais</h2>
+                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
+                        <ICONS.nome aria-hidden="true" className="text-brand-500" />
+                        Dados Pessoais
+                    </h2>
                 </div>
                 <div>
-                    <label htmlFor="idNumber" className="block text-sm font-medium text-gray-700">CPF</label>
-                    <InputMask
-                        mask="999.999.999-99"
-                        name="idNumber"
+                    <InputField
                         id="idNumber"
+                        name="idNumber"
+                        label="CPF"
+                        icon="documento"
+                        mask="999.999.999-99"
                         inputMode="numeric"
                         defaultValue={scheduledVisitor?.idNumber}
                         onChange={handleCpfChange}
-                        className={inputClass}
                         autoFocus={!scheduledVisitor}
                         required
                     />
                     {lookup.status === "loading" && (
-                        <p className="mt-1 text-xs text-gray-500">Buscando visitas anteriores...</p>
+                        <p className="mt-1 text-xs text-gray-600">Buscando visitas anteriores...</p>
                     )}
                     {lookup.status === "found" && (
-                        <p className="mt-1 text-xs text-green-700">
+                        <p className="mt-1 text-xs text-success-700">
                             Dados da última visita ({new Date(lookup.lastVisit).toLocaleDateString("pt-BR")}) preenchidos
                             {lookup.onFoot && ", que foi a pé"}. Confira antes de salvar.
                         </p>
                     )}
                     {lookup.status === "notfound" && (
-                        <p className="mt-1 text-xs text-gray-500">Primeira visita deste CPF.</p>
+                        <p className="mt-1 text-xs text-gray-600">Primeira visita deste CPF.</p>
                     )}
                 </div>
                 <div className="md:col-span-2">
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-700">Nome Completo</label>
-                    <input
-                        type="text"
+                    <InputField
                         key={`name-${prefillKey}`}
-                        name="name"
                         id="name"
+                        name="name"
+                        label="Nome Completo"
+                        icon="nome"
                         maxLength={150}
                         defaultValue={prefill.name ?? scheduledVisitor?.name}
-                        className={`capitalize ${inputClass}`}
+                        className="capitalize"
                         required
                     />
                 </div>
-                <div>
-                    <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">Telefone</label>
-                    <InputMask
-                        key={`phone-${prefillKey}`}
-                        mask="(99) 99999-9999"
-                        name="phoneNumber"
-                        id="phoneNumber"
-                        inputMode="numeric"
-                        defaultValue={prefill.phoneNumber ?? scheduledVisitor?.phoneNumber}
-                        className={inputClass}
-                        required
-                    />
-                </div>
+                <InputField
+                    key={`phone-${prefillKey}`}
+                    id="phoneNumber"
+                    name="phoneNumber"
+                    label="Telefone"
+                    icon="telefone"
+                    mask="(99) 99999-9999"
+                    inputMode="numeric"
+                    defaultValue={prefill.phoneNumber ?? scheduledVisitor?.phoneNumber}
+                    required
+                />
 
                 {/* Dados do Veículo */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6 flex items-center justify-between border-b pb-2 mb-4">
-                    <h2 className="text-lg font-semibold text-gray-800">Dados do Veículo</h2>
+                <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6 flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
+                    <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <ICONS.veiculo aria-hidden="true" className="text-brand-500" />
+                        Dados do Veículo
+                    </h2>
                     <Checkbox
                         isChecked={onFoot}
                         onChange={(event) => setOnFoot(event.target.checked)}
-                        colorScheme="red"
+                        colorScheme="brand"
                         size="lg"
                     >
                         A pé (sem veículo)
                     </Checkbox>
                 </div>
                 {onFoot ? (
-                    <p className="col-span-1 md:col-span-2 lg:col-span-4 text-sm text-gray-500">
+                    <p className="col-span-1 md:col-span-2 lg:col-span-4 text-sm text-gray-600">
                         Visitante a pé: os dados do veículo não serão registrados.
                     </p>
                 ) : (
                     <>
-                        <div>
-                            <label htmlFor="carModel" className="block text-sm font-medium text-gray-700">Modelo</label>
-                            <input
-                                type="text"
-                                key={`model-${prefillKey}`}
-                                name="carModel"
-                                id="carModel"
-                                maxLength={50}
-                                defaultValue={prefill.carModel ?? scheduledVisitor?.carModel}
-                                className={inputClass}
-                                required
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="licensePlate" className="block text-sm font-medium text-gray-700">Placa</label>
-                            <input
-                                type="text"
-                                name="licensePlate"
-                                id="licensePlate"
-                                maxLength={8}
-                                key={`plate-${prefillKey}`}
-                                placeholder="ABC1D23"
-                                defaultValue={prefill.licensePlate ?? scheduledVisitor?.licensePlate}
-                                className={`uppercase ${inputClass}`}
-                                required
-                            />
-                        </div>
+                        <InputField
+                            key={`model-${prefillKey}`}
+                            id="carModel"
+                            name="carModel"
+                            label="Modelo"
+                            icon="veiculo"
+                            maxLength={50}
+                            defaultValue={prefill.carModel ?? scheduledVisitor?.carModel}
+                            required
+                        />
+                        <InputField
+                            key={`plate-${prefillKey}`}
+                            id="licensePlate"
+                            name="licensePlate"
+                            label="Placa"
+                            icon="veiculo"
+                            maxLength={8}
+                            placeholder="ABC1D23"
+                            defaultValue={prefill.licensePlate ?? scheduledVisitor?.licensePlate}
+                            className="uppercase"
+                            required
+                        />
                         <ColorSelect
                             key={`color-${prefillKey}`}
                             defaultValue={prefill.color ?? scheduledVisitor?.color}
@@ -283,20 +280,20 @@ const VisitorForm = () => {
 
                 {/* Dados do Destino */}
                 <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Dados do Destino</h2>
+                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
+                        <ICONS.destino aria-hidden="true" className="text-brand-500" />
+                        Dados do Destino
+                    </h2>
                 </div>
-                <div>
-                    <label htmlFor="contactPerson" className="block text-sm font-medium text-gray-700">Contato</label>
-                    <input
-                        type="text"
-                        name="contactPerson"
-                        id="contactPerson"
-                        maxLength={100}
-                        defaultValue={scheduledVisitor?.contactPerson}
-                        className={inputClass}
-                        required
-                    />
-                </div>
+                <InputField
+                    id="contactPerson"
+                    name="contactPerson"
+                    label="Contato"
+                    icon="contato"
+                    maxLength={100}
+                    defaultValue={scheduledVisitor?.contactPerson}
+                    required
+                />
                 {/* Seções cadastradas pela S2; um destino antigo do agendamento continua aparecendo. */}
                 <DestinationSelect
                     id="target"
@@ -309,15 +306,20 @@ const VisitorForm = () => {
 
                 {/* Captura de Imagem */}
                 <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Foto do Visitante</h2>
+                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
+                        <ICONS.foto aria-hidden="true" className="text-brand-500" />
+                        Foto do Visitante
+                    </h2>
                     <ImageCapture onImageCapture={setImageBase64} />
                 </div>
             </div>
 
-            <div className="flex items-center justify-end mt-8 pt-4 border-t">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end mt-8 pt-4 border-t">
                 <Button
                     type="submit"
-                    colorScheme="red"
+                    colorScheme="success"
+                    leftIcon={<ICONS.entrada aria-hidden="true" />}
+                    className="w-full sm:w-auto"
                     isLoading={isLoading}
                     loadingText="Salvando..."
                 >
