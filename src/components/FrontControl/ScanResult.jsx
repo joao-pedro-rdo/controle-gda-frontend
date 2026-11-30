@@ -13,7 +13,7 @@ function look(item) {
     if (item.undone) return { box: "bg-gray-200 text-gray-800", title: "REGISTRO DESFEITO", icon: ICONS.desfazer };
     return item.mode === "Saída"
         ? { box: "bg-danger-100 text-danger-800", title: "SAÍDA REGISTRADA", icon: ICONS.saida }
-        : { box: "bg-success-100 text-success-800", title: "ENTRADA REGISTRADA", icon: ICONS.entrada };
+        : { box: "bg-success-100 text-success-900", title: "ENTRADA REGISTRADA", icon: ICONS.entrada };
 }
 
 // Último resultado do leitor, grande, para a Guarda conferir.

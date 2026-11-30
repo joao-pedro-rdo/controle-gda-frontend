@@ -2,8 +2,8 @@ import { ICONS } from "../icons";
 
 // Modo do leitor: cada leitura registra entrada ou saída até a Guarda trocar.
 const MODES = [
-    ["Entrada", ICONS.entrada, "bg-success-600 text-white border-success-700"],
-    ["Saída", ICONS.saida, "bg-danger-600 text-white border-danger-700"],
+    ["Entrada", ICONS.entrada, "bg-success-500 text-white border-success-700"],
+    ["Saída", ICONS.saida, "bg-danger-500 text-white border-danger-700"],
 ];
 
 const AccessModeToggle = ({ mode, onChange }) => (

@@ -126,7 +126,10 @@ const FrontControl = () => {
               <Badge
                 colorScheme={ready ? "success" : "danger"}
                 fontSize="1rem"
-                className="px-4 py-2 inline-flex items-center gap-2"
+                display="inline-flex"
+                alignItems="center"
+                gap="8px"
+                className="px-4 py-2"
               >
                 {ready ? <ICONS.ok aria-hidden="true" /> : <ICONS.aviso aria-hidden="true" />}
                 {ready ? "Leitor pronto" : "Leitor sem foco: clique na tela"}

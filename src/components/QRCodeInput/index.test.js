@@ -137,3 +137,71 @@ test("start que falha: não chama stop", async () => {
     expect(mockInstances[0].stop).not.toHaveBeenCalled();
     errorSpy.mockRestore();
 });
+
+// Chamadas capturadas do start: [facingMode, config, onSuccess, onFailure].
+const mountWith = (onScan, onError) =>
+    act(() => root.render(<QRCodeInput onScan={onScan} onError={onError} showRawData />));
+
+test("depois de sair não há toast, onScan nem onError", async () => {
+    const onScan = jest.fn();
+    const onError = jest.fn();
+    mountWith(onScan, onError);
+    await flush();
+    const [, , onSuccess, onFailure] = mockInstances[0].start.mock.calls[0];
+    unmount();
+    await flush();
+    mockToast.mockClear();
+    onSuccess('{"a":1}', '{"a":1}');
+    onSuccess("lixo", "lixo");
+    onFailure({ name: "Outro", message: "falha crítica" });
+    expect(onScan).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(mockToast).not.toHaveBeenCalled();
+});
+
+test("stop que rejeita não impede a próxima câmera", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    mount();
+    await flush();
+    mockInstances[0].stop.mockImplementation(() => Promise.reject(new Error("não está rodando")));
+    clickSwitch();
+    await flush(20);
+    expect(mockInstances[1].start).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+});
+
+test("vários cliques durante start pendente deixam uma câmera só", async () => {
+    const opens = [];
+    mockStartImpl = () => new Promise((resolve) => opens.push(resolve));
+    mount();
+    await flush();
+    clickSwitch();
+    clickSwitch();
+    clickSwitch();
+    await flush();
+    // só a primeira abriu (pendente); as demais esperam a limpeza anterior
+    expect(opens).toHaveLength(1);
+    await act(async () => opens[0]());
+    await flush(20);
+    // a segunda foi cancelada antes de abrir; a terceira abre
+    await act(async () => opens.forEach((open) => open()));
+    await flush(20);
+    const running = mockInstances.filter((i) => i.start.mock.calls.length > i.stop.mock.calls.length);
+    expect(running).toHaveLength(1);
+    expect(mockInstances[0].stop).toHaveBeenCalledTimes(1);
+});
+
+test("start que falha mostra o toast de erro e chama onError uma vez", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const error = new Error("sem permissão");
+    mockStartImpl = () => Promise.reject(error);
+    const onError = jest.fn();
+    mountWith(jest.fn(), onError);
+    await flush();
+    expect(mockToast).toHaveBeenCalledTimes(1);
+    expect(mockToast.mock.calls[0][0].title).toBe("Erro na câmera");
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(error);
+    errorSpy.mockRestore();
+});

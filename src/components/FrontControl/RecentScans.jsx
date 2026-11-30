@@ -23,7 +23,7 @@ const RecentScans = ({ items, onUndo, canUndoItem }) => {
                     return (
                         <li key={item.uid} className="py-2 flex items-center gap-3">
                             <span className="text-sm text-gray-600 tabular-nums">{format(item.at, "HH:mm:ss")}</span>
-                            <Badge colorScheme={color} className="inline-flex items-center gap-1">
+                            <Badge colorScheme={color} display="inline-flex" alignItems="center" gap="4px">
                                 {BadgeIcon && <BadgeIcon aria-hidden="true" />}
                                 {label}
                             </Badge>
