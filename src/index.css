@@ -5,3 +5,48 @@
 body {
   font-variant-numeric: lining-nums tabular-nums;
 }
+
+/* Tabelas de listagem viram cartões no celular (só na tela, não na impressão). */
+@media screen and (max-width: 767px) {
+  .tabela-cartoes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tabela-cartoes,
+  .tabela-cartoes tbody,
+  .tabela-cartoes tr,
+  .tabela-cartoes td {
+    display: block;
+    width: 100%;
+  }
+  .tabela-cartoes tr {
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 4px 0;
+    background: #fff;
+  }
+  .tabela-cartoes td {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    border: 0;
+    padding: 8px 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .tabela-cartoes td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    font-weight: 600;
+    text-align: left;
+  }
+  .tabela-cartoes td:not([data-label]) {
+    display: block;
+    text-align: left;
+  }
+}

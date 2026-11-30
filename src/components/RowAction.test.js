@@ -1,0 +1,43 @@
+import { act } from "react-dom/test-utils";
+import { createRoot } from "react-dom/client";
+import RowAction from "./RowAction";
+
+jest.mock("@chakra-ui/react", () => ({
+    Button: ({ children, onClick, isDisabled, colorScheme, variant, size, hasArrow, as, ...rest }) => (
+        <button onClick={onClick} disabled={isDisabled} {...rest}>{children}</button>
+    ),
+    Tooltip: ({ children }) => <>{children}</>,
+}));
+
+let container;
+let root;
+beforeEach(() => {
+    global.IS_REACT_ACT_ENVIRONMENT = true;
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+});
+afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+});
+
+test("nome acessível, ícone decorativo e texto só no celular", () => {
+    const onClick = jest.fn();
+    act(() => root.render(<RowAction icon="editar" label="Editar" onClick={onClick} />));
+    const button = container.querySelector("button");
+    expect(button.getAttribute("aria-label")).toBe("Editar");
+    expect(button.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    expect(button.querySelector("span.md\\:hidden").textContent).toBe("Editar");
+    act(() => button.click());
+    expect(onClick).toHaveBeenCalled();
+});
+
+test("desabilitado não quebra nem dispara", () => {
+    const onClick = jest.fn();
+    act(() => root.render(<RowAction icon="excluir" label="Excluir" isDisabled onClick={onClick} />));
+    const button = container.querySelector("button");
+    expect(button.disabled).toBe(true);
+    act(() => button.click());
+    expect(onClick).not.toHaveBeenCalled();
+});
