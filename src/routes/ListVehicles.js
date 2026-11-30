@@ -1,42 +1,225 @@
-import { useAuth } from "../context/AuthContext";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+    Badge,
+    Button,
+    Input,
+    Modal,
+    ModalBody,
+    ModalCloseButton,
+    ModalContent,
+    ModalHeader,
+    ModalOverlay,
+    Select,
+    Table,
+    Tbody,
+    Td,
+    Th,
+    Thead,
+    Tr,
+    useToast,
+} from "@chakra-ui/react";
+import CsvImport from "../components/CsvImport";
 import Navbar from "../components/Navbar";
 import Unauthorized from "../components/Unauthorized";
-import { useVehicles } from "../hooks/useVehicles";
-import VehiclesTable from "../components/features/Vehicle/VehiclesTable";
-import { Box, Text } from "@chakra-ui/react";
+import OwnerPicker from "../components/features/Vehicle/OwnerPicker";
+import { useAuth } from "../context/AuthContext";
+import client from "../services/client";
+import { OWNER_LABELS } from "../utils/access";
+import { downloadQr } from "../utils/qr";
+import { apiErrorMessage, digitsOnly, formatCpf } from "../utils/validation";
+
+const FILTERS = {
+    active: (v) => v.active,
+    noOwner: (v) => !v.owner,
+    legacy: (v) => v.owner?.type === "legado",
+    inactive: (v) => !v.active,
+    all: () => true,
+};
 
 const ListVehicles = () => {
     const auth = useAuth();
-    const { vehicles, loading, error, deleteVehicle } = useVehicles();
+    const toast = useToast();
+    const [vehicles, setVehicles] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [filter, setFilter] = useState("active");
+    const [search, setSearch] = useState("");
+    const [linking, setLinking] = useState(null);
+    const [owner, setOwner] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const isS2 = auth.user.role === "S2";
 
-    if (auth.user.role !== "S2") {
-        return <Unauthorized />;
-    }
+    const load = useCallback(async () => {
+        setLoading(true);
+        try {
+            const { data } = await client.get("/vehicles");
+            setVehicles(data);
+            setError(null);
+        } catch (err) {
+            setError(apiErrorMessage(err, "Não foi possível carregar os veículos."));
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (isS2) load();
+    }, [isS2, load]);
+
+    const shown = useMemo(() => {
+        const term = search.trim().toLowerCase();
+        const digits = digitsOnly(term);
+        return vehicles.filter(FILTERS[filter]).filter(
+            (v) =>
+                !term ||
+                [v.licensePlate, v.carModel, v.owner?.name, v.owner?.completeName].some((text) => text?.toLowerCase().includes(term)) ||
+                (digits.length >= 3 && digitsOnly(v.owner?.cpf).includes(digits))
+        );
+    }, [vehicles, filter, search]);
+
+    const noOwner = useMemo(() => vehicles.filter(FILTERS.noOwner).length, [vehicles]);
+
+    if (!isS2) return <Unauthorized />;
+
+    const run = async (request, success) => {
+        setBusy(true);
+        try {
+            await request();
+            toast({ status: "success", title: success, duration: 3000, isClosable: true });
+            setLinking(null);
+            load();
+        } catch (err) {
+            toast({ status: "error", title: apiErrorMessage(err, "Não foi possível salvar."), duration: 6000, isClosable: true });
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
         <div className="min-h-screen bg-gray-50">
             <Navbar />
-
             <div className="bg-white shadow print:hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                        Lista de Veículos Autorizados
-                    </h1>
-                    <p className="mt-2 text-sm text-gray-600">
-                        Consulte, edite ou remova os veículos cadastrados.
-                    </p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Veículos</h1>
+                    <p className="mt-2 text-sm text-gray-600">Veículos de militares e permissionários.</p>
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                {loading && <p>Carregando veículos...</p>}
-                {error && <p className="text-red-500">{error}</p>}
-                {!loading && !error && (
-                    <div className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
-                        <VehiclesTable vehicles={vehicles} onDelete={deleteVehicle} />
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+                <div className="flex flex-col md:flex-row gap-3">
+                    <Select value={filter} onChange={(e) => setFilter(e.target.value)} maxW={{ md: "240px" }} bg="white">
+                        <option value="active">Ativos</option>
+                        <option value="noOwner">Sem dono ({noOwner})</option>
+                        <option value="legacy">Cadastro antigo (não migrado)</option>
+                        <option value="inactive">Inativos</option>
+                        <option value="all">Todos</option>
+                    </Select>
+                    <Input placeholder="Buscar por placa, modelo, dono ou CPF" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+                    <CsvImport entity="vehicles" onImported={load} />
+                    <Button as={Link} to="/veiculos" colorScheme="red" flexShrink={0}>
+                        Novo Veículo
+                    </Button>
+                </div>
+
+                {loading && <p className="text-gray-600 py-8 text-center">Carregando veículos...</p>}
+                {error && <p className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</p>}
+                {!loading && !error && shown.length === 0 && (
+                    <p className="text-gray-600 py-8 text-center">Nenhum veículo encontrado.</p>
+                )}
+                {!loading && !error && shown.length > 0 && (
+                    <div className="bg-white rounded-lg shadow overflow-x-auto">
+                        <Table size="sm">
+                            <Thead>
+                                <Tr>
+                                    <Th>Placa</Th>
+                                    <Th>Veículo</Th>
+                                    <Th>Dono</Th>
+                                    <Th>CPF</Th>
+                                    <Th textAlign="right">Ações</Th>
+                                </Tr>
+                            </Thead>
+                            <Tbody>
+                                {shown.map((v) => (
+                                    <Tr key={v.id}>
+                                        <Td fontWeight="bold">
+                                            {v.licensePlate} {!v.active && <Badge colorScheme="orange">Inativo</Badge>}
+                                        </Td>
+                                        <Td>
+                                            {v.carModel} - {v.color}
+                                        </Td>
+                                        <Td>
+                                            {v.owner ? (
+                                                <>
+                                                    {v.owner.name} <Badge>{OWNER_LABELS[v.owner.type]}</Badge>{" "}
+                                                    {!v.owner.active && <Badge colorScheme="orange">Inativo</Badge>}{" "}
+                                                    {v.owner.cnhPending && <Badge colorScheme="yellow">CNH pendente</Badge>}
+                                                </>
+                                            ) : (
+                                                <Badge colorScheme="red">Sem dono</Badge>
+                                            )}
+                                        </Td>
+                                        <Td whiteSpace="nowrap">{v.owner?.cpf ? formatCpf(v.owner.cpf) : "-"}</Td>
+                                        <Td textAlign="right" whiteSpace="nowrap">
+                                            <Button size="sm" colorScheme="green" variant="outline" mr={2} onClick={() => downloadQr("vehicle", v.licensePlate, v.licensePlate)}>
+                                                QR Code
+                                            </Button>
+                                            <Button size="sm" colorScheme="purple" variant="outline" mr={2} onClick={() => { setOwner(null); setLinking(v); }}>
+                                                {v.owner ? "Transferir" : "Vincular"}
+                                            </Button>
+                                            <Button as={Link} to={`/veiculos/${v.id}`} size="sm" colorScheme="blue" variant="outline" mr={2}>
+                                                Editar
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                colorScheme={v.active ? "orange" : "teal"}
+                                                variant="outline"
+                                                isDisabled={busy}
+                                                onClick={() =>
+                                                    run(
+                                                        () => client.put(`/vehicles/${v.id}/active`, { active: !v.active }),
+                                                        v.active ? "Veículo inativado" : "Veículo reativado"
+                                                    )
+                                                }
+                                            >
+                                                {v.active ? "Inativar" : "Reativar"}
+                                            </Button>
+                                        </Td>
+                                    </Tr>
+                                ))}
+                            </Tbody>
+                        </Table>
                     </div>
                 )}
             </div>
+
+            <Modal isOpen={Boolean(linking)} onClose={() => setLinking(null)} size="xl">
+                <ModalOverlay />
+                <ModalContent>
+                    <ModalHeader>
+                        {linking?.owner ? "Transferir" : "Vincular"} {linking?.licensePlate}
+                    </ModalHeader>
+                    <ModalCloseButton />
+                    <ModalBody pb={6}>
+                        {linking?.owner && <p className="mb-3">Dono atual: {linking.owner.name}</p>}
+                        {linking && <OwnerPicker value={owner} onChange={setOwner} />}
+                        <Button
+                            mt={4}
+                            colorScheme="red"
+                            isDisabled={!owner}
+                            isLoading={busy}
+                            onClick={() =>
+                                run(
+                                    () => client.put(`/vehicles/${linking.id}/owner`, { ownerType: owner.type, ownerId: owner.id }),
+                                    "Dono atualizado"
+                                )
+                            }
+                        >
+                            Confirmar
+                        </Button>
+                    </ModalBody>
+                </ModalContent>
+            </Modal>
         </div>
     );
 };

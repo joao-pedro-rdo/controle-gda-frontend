@@ -1,9 +1,9 @@
 import { format } from 'date-fns';
 import VisitorImage from '../VisitorImage';
-import { getUserType } from '../../utils/reportHelpers';
+import { getUserType, recordNote } from '../../utils/reportHelpers';
 import { formatCpf } from '../../utils/validation';
 
-const ReportTableRow = ({ entry, mobile = false }) => {
+const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
   const formattedTime = format(new Date(entry.time), 'HH:mm:ss');
   const formattedDate = format(new Date(entry.time), 'dd/MM/yyyy');
   const userType = getUserType(entry);
@@ -11,6 +11,26 @@ const ReportTableRow = ({ entry, mobile = false }) => {
   const idNumber = formatCpf(entry.idNumber);
   // Visitante sem placa registrada entrou a pé.
   const plate = entry.licensePlate || (entry.isVisitor ? 'A pé' : '');
+
+  const car = [entry.carModel, entry.color].filter(Boolean).join(' - ');
+  const note = recordNote(entry);
+  // Só registros do leitor (crachá) podem ser desfeitos.
+  const canCancel = onCancel && entry.medium && !entry.cancelledAt;
+
+  const extra = (note || canCancel) && (
+    <div className="mt-1 text-xs text-gray-600">
+      {note}
+      {canCancel && (
+        <button
+          type="button"
+          onClick={() => onCancel(entry)}
+          className="ml-2 underline text-red-700 print:hidden"
+        >
+          Desfazer
+        </button>
+      )}
+    </div>
+  );
 
   // Badges de cor por tipo
   const typeColors = {
@@ -72,7 +92,7 @@ const ReportTableRow = ({ entry, mobile = false }) => {
               </div>
               <div className="flex justify-between text-xs">
                 <dt className="text-gray-500">Veículo:</dt>
-                <dd className="text-gray-900">{entry.carModel} - {entry.color}</dd>
+                <dd className="text-gray-900">{car}</dd>
               </div>
               <div className="flex justify-between text-xs">
                 <dt className="text-gray-500">Data/Hora:</dt>
@@ -91,6 +111,7 @@ const ReportTableRow = ({ entry, mobile = false }) => {
                 </div>
               )}
             </dl>
+            {extra}
           </div>
         </div>
       </div>
@@ -99,7 +120,7 @@ const ReportTableRow = ({ entry, mobile = false }) => {
 
   // Desktop view
   return (
-    <tr className="hover:bg-gray-50 transition-colors">
+    <tr className={`hover:bg-gray-50 transition-colors ${entry.cancelledAt ? "opacity-50" : ""}`}>
       <td className="px-3 py-4 whitespace-nowrap">
         <VisitorImage
           imagePath={entry.imagePath}
@@ -124,18 +145,19 @@ const ReportTableRow = ({ entry, mobile = false }) => {
         {plate}
       </td>
       <td className="px-3 py-4 text-sm text-gray-900">
-        {entry.carModel} - {entry.color}
+        {car}
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
         <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${entryTypeColors[entry.type]}`}>
           {entry.type}
         </span>
+        {extra}
       </td>
       <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
         {formattedTime}
       </td>
       <td className="px-3 py-4 text-sm text-gray-900">
-        {entry.isVisitor ? entry.target || 'N/A' : 'N/A'}
+        {entry.target || 'N/A'}
       </td>
     </tr>
   );

@@ -23,7 +23,7 @@ const STable = styled(Table)`
   }
 `;
 
-const ReportTable = ({ data, dateRange }) => {
+const ReportTable = ({ data, dateRange, onCancel }) => {
   if (!data || data.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4">
@@ -127,7 +127,7 @@ const ReportTable = ({ data, dateRange }) => {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {data.map((entry) => (
-              <ReportTableRow key={entry.id} entry={entry} />
+              <ReportTableRow key={entry.id} entry={entry} onCancel={onCancel} />
             ))}
           </tbody>
         </table>
@@ -136,7 +136,7 @@ const ReportTable = ({ data, dateRange }) => {
       {/* Cards - Mobile */}
       <div className="md:hidden space-y-4">
         {data.map((entry) => (
-          <ReportTableRow key={entry.id} entry={entry} mobile />
+          <ReportTableRow key={entry.id} entry={entry} mobile onCancel={onCancel} />
         ))}
       </div>
     </div>

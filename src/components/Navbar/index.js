@@ -32,18 +32,15 @@ import {
   FaCog, // 🔧 Ícone de Configurações
 } from "react-icons/fa";
 import styled from "styled-components";
-import MilitaryPopup from "./MilitaryPopup";
+import InsidePopup from "./InsidePopup";
+import { useState } from "react";
 import { NavButtons } from "./navButtons";
 import { branding } from "../../config/branding";
 
 const Navbar = () => {
   const auth = useAuth();
   const navigate = useNavigate();
-  const {
-    isOpen: isMilitaryOpen,
-    onOpen: onMilitaryOpen,
-    onClose: onMilitaryClose,
-  } = useDisclosure();
+  const [insideKind, setInsideKind] = useState(null);
 
   const handleLogout = () => {
     auth.logout(() => navigate("/login", { replace: true }));
@@ -71,7 +68,7 @@ const Navbar = () => {
             <NavButtons
               auth={auth}
               handleLogout={handleLogout}
-              onMilitaryOpen={onMilitaryOpen}
+              onInsideOpen={setInsideKind}
             />
           </Flex>
         ) : (
@@ -96,7 +93,7 @@ const Navbar = () => {
                     <NavButtons
                       auth={auth}
                       handleLogout={handleLogout}
-                      onMilitaryOpen={onMilitaryOpen}
+                      onInsideOpen={setInsideKind}
                     />
                   </Flex>
                 </DrawerBody>
@@ -107,8 +104,7 @@ const Navbar = () => {
       </nav>
       <Box pt={[0, 0, "6rem"]} />
 
-      {/* Modal para Militares na OM */}
-      <MilitaryPopup isOpen={isMilitaryOpen} onClose={onMilitaryClose} />
+      <InsidePopup kind={insideKind} onClose={() => setInsideKind(null)} />
     </>
   );
 };

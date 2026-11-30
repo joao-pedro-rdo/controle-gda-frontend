@@ -26,7 +26,7 @@ import { Link } from "react-router-dom";
 import { useBranding } from "../../config/branding";
 import { useMediaQuery } from "@chakra-ui/react";
 
-export const NavButtons = ({ auth, handleLogout, onMilitaryOpen }) => {
+export const NavButtons = ({ auth, handleLogout, onInsideOpen }) => {
   const { primaryColor } = useBranding();
   const [isMobile] = useMediaQuery("(max-width: 800px)");
   
@@ -89,6 +89,33 @@ export const NavButtons = ({ auth, handleLogout, onMilitaryOpen }) => {
             <MenuItem as={Link} to="/mudarSenha">
               <Icon as={FaKey} mr={2} boxSize="16px" />
               Mudar Senha
+            </MenuItem>
+          </MenuList>
+        </Menu>
+      )}
+
+      {/* Menu de Militares */}
+      {auth.user.role === "S2" && (
+        <Menu>
+          <MenuButton
+            as={Button}
+            rightIcon={<Icon as={FaChevronDown} boxSize={iconSize} />}
+            variant="outline"
+            colorScheme={colorScheme}
+            size={buttonSize}
+            leftIcon={<Icon as={FaUsers} boxSize={iconSize} />}
+            width={buttonWidth}
+          >
+            Militares
+          </MenuButton>
+          <MenuList>
+            <MenuItem as={Link} to="/militares">
+              <Icon as={FaUsers} mr={2} boxSize="16px" />
+              Cadastrar Militar
+            </MenuItem>
+            <MenuItem as={Link} to="/lista-militares">
+              <Icon as={FaClipboardList} mr={2} boxSize="16px" />
+              Listar Militares
             </MenuItem>
           </MenuList>
         </Menu>
@@ -209,6 +236,10 @@ export const NavButtons = ({ auth, handleLogout, onMilitaryOpen }) => {
               <Icon as={FaFileAlt} mr={2} boxSize="16px" />
               Relatório Entrada e Saída
             </MenuItem>
+            <MenuItem as={Link} to="/relatorio-veiculos">
+              <Icon as={FaCar} mr={2} boxSize="16px" />
+              Relatório de Veículos
+            </MenuItem>
           </MenuList>
         </Menu>
       )}
@@ -292,19 +323,23 @@ export const NavButtons = ({ auth, handleLogout, onMilitaryOpen }) => {
         {auth.user.station ? "Entrar com usuário" : "Sair"}
       </Button>
 
-      {/* Botão para Militares na OM - apenas Guarda */}
-      {auth.user?.role === "Guarda" && (
+      {/* Quem e o que está dentro agora */}
+      {[
+        ["militares", "👥", "Militares na OM"],
+        ["vehicles", "🚗", "Veículos na OM"],
+      ].map(([kind, icon, label]) => (
         <Button
+          key={kind}
           colorScheme="blue"
           variant="outline"
           size={buttonSize}
-          onClick={onMilitaryOpen}
-          leftIcon={<span style={{ fontSize: iconSize }}>👥</span>}
+          onClick={() => onInsideOpen(kind)}
+          leftIcon={<span style={{ fontSize: iconSize }}>{icon}</span>}
           width={buttonWidth}
         >
-          Militares na OM
+          {label}
         </Button>
-      )}
+      ))}
     </>
   );
 };

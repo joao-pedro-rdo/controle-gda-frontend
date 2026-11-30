@@ -3,12 +3,14 @@
 // se ela não vier, o prefixo do arquivo. Retorna null quando não reconhece.
 const FOLDERS = {
     visitors: "visitors",
+    militares: "militares",
     permissionarios: "permissionarios",
     "pessoas-nao-autorizadas": "pessoas-nao-autorizadas",
 };
 
 const PREFIXES = [
     ["visitor_", "visitors"],
+    ["militar_", "militares"],
     ["permissionario_", "permissionarios"],
     ["pessoa_nao_autorizada_", "pessoas-nao-autorizadas"],
 ];

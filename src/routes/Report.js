@@ -29,6 +29,7 @@ import { ptBR } from "date-fns/locale";
 import VisitorImage from "../components/VisitorImage";
 
 // Hooks customizados
+import { apiErrorMessage } from "../utils/validation";
 import { useReport } from "../hooks/useReport";
 import { useReportFilters } from "../hooks/useReportFilters";
 import { useReportExport } from "../hooks/useReportExport";
@@ -42,7 +43,7 @@ const Report = () => {
   const toast = useToast();
 
   // Hook principal de relatório (já carrega automaticamente as últimas 24h)
-  const { dateRange, report, isLoading, error, handleDateRangeChange } = useReport();
+  const { dateRange, report, isLoading, error, handleDateRangeChange, refetch } = useReport();
 
   // Hook de filtros
   const { filterType, filteredData, handleSearch, handleFilterChange } = useReportFilters(report);
@@ -67,6 +68,22 @@ const Report = () => {
         description: "Não foi possível gerar o arquivo Excel",
         status: "error",
         duration: 5000,
+        isClosable: true,
+      });
+    }
+  };
+
+  // Correção de leitura do crachá (S2)
+  const handleCancel = async (entry) => {
+    try {
+      await client.post(`/access/person/${entry.id}/cancel`);
+      refetch();
+    } catch (err) {
+      toast({
+        title: "Não foi possível desfazer",
+        description: apiErrorMessage(err, "Tente novamente."),
+        status: "error",
+        duration: 6000,
         isClosable: true,
       });
     }
@@ -125,7 +142,11 @@ const Report = () => {
 
       {/* Tabela de dados */}
       {!isLoading && !error && (
-        <ReportTable data={filteredData} dateRange={dateRange} />
+        <ReportTable
+          data={filteredData}
+          dateRange={dateRange}
+          onCancel={auth.user.role === "S2" ? handleCancel : undefined}
+        />
       )}
     </div>
   );

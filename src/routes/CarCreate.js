@@ -20,7 +20,7 @@ const CarCreate = () => {
                         🚗 Cadastro de Veículos
                     </h1>
                     <p className="mt-2 text-sm text-gray-600">
-                        Preencha os dados para cadastrar um novo veículo de militar.
+                        Preencha os dados para cadastrar um veículo de militar ou permissionário.
                     </p>
                 </div>
             </div>

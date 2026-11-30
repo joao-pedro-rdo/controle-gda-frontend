@@ -11,6 +11,12 @@ describe("imageEndpoint", () => {
         );
     });
 
+    it("reconhece foto de militar", () => {
+        expect(imageEndpoint("/uploads/militares/militar_1.jpg.encrypted")).toBe(
+            "/images/militares/militar_1.jpg.encrypted"
+        );
+    });
+
     it("cai no prefixo do arquivo quando não há pasta", () => {
         expect(imageEndpoint("permissionario_2.jpg.encrypted")).toBe(
             "/images/permissionarios/permissionario_2.jpg.encrypted"

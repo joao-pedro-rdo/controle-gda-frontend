@@ -1,194 +1,172 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Badge, Button, useToast } from "@chakra-ui/react";
 import Navbar from "../components/Navbar";
-import { useAuth } from "../context/AuthContext";
-import {
-  Badge,
-  Button,
-  useDisclosure,
-} from "@chakra-ui/react";
 import Unauthorized from "../components/Unauthorized";
 import QRCodeInput from "../components/QRCodeInput";
-import PermissionarioPopup from "../components/FrontControl/AddPermissionario";
-import LoadingComponent from "../components/FrontControl/LoadingComponent";
-import AuthorizedUserModal from "../components/FrontControl/AuthorizedUserModal";
+import AccessModeToggle from "../components/FrontControl/AccessModeToggle";
+import PersonPicker from "../components/FrontControl/PersonPicker";
+import RecentScans from "../components/FrontControl/RecentScans";
+import ScanResult from "../components/FrontControl/ScanResult";
 import ScannerModeToggle from "../components/FrontControl/ScannerModeToggle";
-import { useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useAccessScanner } from "../hooks/useAccessScanner";
+import { canUndo } from "../utils/access";
+import { parseQr, parseReaderInput } from "../utils/qr";
+import { apiErrorMessage } from "../utils/validation";
 
-// Hooks customizados
-import { useQRScanner } from "../hooks/useQRScanner";
-import { useFrontControl } from "../hooks/useFrontControl";
+// Elementos em que a Guarda está digitando: não roubar o foco deles.
+const TYPING = "input, textarea, select, [role='dialog'], [role='menu'], [contenteditable='true']";
 
 const FrontControl = () => {
   const auth = useAuth();
-  const { isOpen, onOpen, onClose } = useDisclosure();
-  const { 
-    isOpen: isAuthorizedModalOpen, 
-    onOpen: onAuthorizedModalOpen, 
-    onClose: onAuthorizedModalClose 
-  } = useDisclosure();
+  const toast = useToast();
+  const { mode, setMode, recent, pending, scan, register, undo } = useAccessScanner();
+  const [useCamera, setUseCamera] = useState(false);
+  const [picker, setPicker] = useState(null);
+  const [ready, setReady] = useState(true);
+  const inputRef = useRef(null);
+  const idleRef = useRef(null);
+  const scanRef = useRef(scan);
+  scanRef.current = scan;
 
-  // Hook para gerenciar o scanner
-  const {
-    scanResult,
-    setScanResult,
-    isProcessing,
-    setIsProcessing,
-    useCameraScanner,
-    rawQrData,
-    message,
-    inputRef,
-    handleScanWebCam,
-    handleInputChange,
-    toggleScannerMode,
-    resetScanner,
-  } = useQRScanner();
-
-  // Hook para gerenciar a lógica de controle
-  const {
-    authorized,
-    isLoading,
-    loadingMessage,
-    hasApiResponse,
-  } = useFrontControl(scanResult, setIsProcessing);
-
-  // Abrir modal quando autorizado
+  // Mantém o foco no campo do leitor físico, inclusive depois de clicar num
+  // botão; sem isso a leitura seguinte se perde.
   useEffect(() => {
-    if (authorized) {
-      onAuthorizedModalOpen();
-      
-      // Fechar automaticamente após 5 segundos e resetar
-      const timer = setTimeout(() => {
-        onAuthorizedModalClose();
-        resetScanner();
-      }, 5000);
+    if (useCamera) return undefined;
+    const focusReader = () => {
+      const active = document.activeElement;
+      if (!inputRef.current || active === inputRef.current) return setReady(true);
+      if (active && active !== document.body && active.closest(TYPING)) return setReady(false);
+      inputRef.current.focus();
+      return setReady(document.activeElement === inputRef.current && document.hasFocus());
+    };
+    focusReader();
+    const timer = setInterval(focusReader, 500);
+    const onWindowBlur = () => setReady(false);
+    window.addEventListener("focus", focusReader);
+    window.addEventListener("blur", onWindowBlur);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", focusReader);
+      window.removeEventListener("blur", onWindowBlur);
+    };
+  }, [useCamera]);
 
-      return () => clearTimeout(timer);
+  const handleReaderInput = (event) => {
+    const input = event.currentTarget;
+    // Leitura cortada não pode contaminar a próxima.
+    clearTimeout(idleRef.current);
+    idleRef.current = setTimeout(() => {
+      input.value = "";
+    }, 1500);
+    // Leitor sem fio informa a bateria com 3 dígitos.
+    if (/^\d{3}$/.test(input.value)) {
+      toast({ title: `${input.value} de Bateria`, status: "info", duration: 9000, isClosable: true });
+      input.value = "";
+      return;
     }
-  }, [authorized]);
-
-  // Mesmo formato do QR do permissionário ({ permissionario: CPF }). Passar o
-  // objeto inteiro fazia o hook usar a placa dele e buscar como veículo.
-  const handlePermissionarioSelect = (permissionario) => {
-    setScanResult({ permissionario: String(permissionario.CPF) });
-    onClose();
+    const { done, scan: code } = parseReaderInput(input.value);
+    if (!done) return;
+    input.value = "";
+    scan(code);
   };
 
-  const handleCloseAuthorizedModal = () => {
-    onAuthorizedModalClose();
-    resetScanner();
+  // A câmera guarda a primeira função recebida; o ref garante a atual.
+  const handleCamera = useCallback((result) => scanRef.current(parseQr(result)), []);
+  const handleCameraError = useCallback(() => {}, []);
+
+  const handleUndo = async (item) => {
+    try {
+      await undo(item);
+    } catch (error) {
+      toast({
+        title: "Não foi possível desfazer",
+        description: apiErrorMessage(error, "Tente novamente."),
+        status: "error",
+        duration: 6000,
+        isClosable: true,
+      });
+    }
   };
+
+  const canUndoItem = (item) =>
+    item.status === "registered" && !item.undone && Boolean(item.record) && canUndo(item.record, auth.user.role);
 
   if (auth.user.role !== "Guarda") return <Unauthorized />;
+
+  const last = recent[0];
 
   return (
     <>
       <Navbar />
-      <div className="flex flex-col items-center mt-6 md:mt-10 w-full max-w-4xl mx-auto px-4 pb-8">
-        {/* Toggle entre câmera e leitor físico */}
-        <ScannerModeToggle
-          useCameraScanner={useCameraScanner}
-          onToggle={toggleScannerMode}
-        />
+      <main
+        className={`border-t-8 ${mode === "Saída" ? "border-red-600 bg-red-50" : "border-green-600 bg-green-50"} min-h-screen`}
+      >
+        <div className="flex flex-col items-center gap-5 w-full max-w-4xl mx-auto px-4 py-6">
+          <AccessModeToggle mode={mode} onChange={setMode} />
 
-        {/* Input invisível para leitor físico */}
-        {!useCameraScanner && (
-          <input
-            type="text"
-            ref={inputRef}
-            className="absolute -top-[9999px]"
-            onInput={handleInputChange}
-          />
-        )}
+          <ScannerModeToggle useCameraScanner={useCamera} onToggle={() => setUseCamera((value) => !value)} />
 
-        {/* Scanner de câmera */}
-        {useCameraScanner && (
-          <div className="w-full max-w-md mx-auto mb-4">
-            <QRCodeInput
-              onScan={handleScanWebCam}
-              showRawData={true}
+          {useCamera ? (
+            <div className="w-full max-w-md mx-auto">
+              <QRCodeInput onScan={handleCamera} onError={handleCameraError} showRawData />
+            </div>
+          ) : (
+            <>
+              <input
+                type="text"
+                ref={inputRef}
+                aria-label="Leitor físico"
+                autoComplete="off"
+                className="fixed -top-[9999px]"
+                onInput={handleReaderInput}
+              />
+              <Badge colorScheme={ready ? "green" : "red"} fontSize="1rem" className="px-4 py-2">
+                {ready ? "Leitor pronto" : "Leitor sem foco: clique na tela"}
+              </Badge>
+            </>
+          )}
+
+          {pending > 0 && <p className="text-lg text-gray-700">Registrando...</p>}
+
+          {last ? (
+            <ScanResult
+              key={last.uid}
+              item={last}
+              canUndoItem={canUndoItem(last)}
+              onUndo={handleUndo}
+              onRegisterOwner={(item) => register({ kind: item.owner.type, id: item.owner.id, medium: "manual" })}
             />
+          ) : (
+            <p className="text-lg md:text-2xl text-center">Aguardando leitura do QR Code...</p>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
+            <Button as={Link} to="/visitante" colorScheme="teal" className="w-44">
+              Visitante
+            </Button>
+            <Button colorScheme="blue" className="w-44" onClick={() => setPicker("militar")}>
+              Militar
+            </Button>
+            <Button colorScheme="purple" className="w-44" onClick={() => setPicker("permissionario")}>
+              Permissionário
+            </Button>
           </div>
-        )}
 
-        {/* Badge de status */}
-        <Badge
-          mb={8}
-          fontSize={{ base: "1rem", md: "1.4rem" }}
-          colorScheme={
-            message === "Operando pelo Leitor" || message === "Usando câmera do dispositivo"
-              ? "green"
-              : "red"
-          }
-          className="px-4 py-2"
-        >
-          {message}
-        </Badge>
+          <RecentScans items={recent} onUndo={handleUndo} canUndoItem={canUndoItem} />
+        </div>
 
-        {/* Conteúdo principal */}
-        {isLoading ? (
-          <LoadingComponent message={loadingMessage} />
-        ) : scanResult && !authorized ? (
-          <div className="w-full max-w-2xl">
-            <p className="text-xl md:text-2xl text-center font-bold text-red-600 p-5">
-              QR Code inválido!
-            </p>
-            <p className="text-xl md:text-2xl text-center font-bold text-red-600">
-              Entrar como visitante e Procurar S2 imediatamente
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 mt-6 justify-center items-center">
-              <a href="/visitante">
-                <Button colorScheme="teal" size={{ base: "md", md: "lg" }} className="w-40">
-                  Visitante
-                </Button>
-              </a>
-              <Button 
-                colorScheme="purple" 
-                size={{ base: "md", md: "lg" }} 
-                className="w-40"
-                onClick={onOpen}
-              >
-                Permissionário
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center w-full">
-            <p className="text-lg md:text-2xl mb-6 text-center px-4">
-              Aguardando leitura do QR Code...
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-              <a href="/visitante">
-                <Button colorScheme="teal" size={{ base: "md", md: "lg" }} className="w-40">
-                  Visitante
-                </Button>
-              </a>
-              <Button 
-                colorScheme="purple" 
-                size={{ base: "md", md: "lg" }} 
-                className="w-40"
-                onClick={onOpen}
-              >
-                Permissionário
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Modal de usuário autorizado */}
-        <AuthorizedUserModal
-          isOpen={isAuthorizedModalOpen}
-          onClose={handleCloseAuthorizedModal}
-          authorized={authorized}
+        <PersonPicker
+          kind={picker}
+          mode={mode}
+          onClose={() => setPicker(null)}
+          onSelect={(person) => {
+            register({ kind: picker, id: person.id, medium: "manual" });
+            setPicker(null);
+          }}
         />
-
-        {/* Modal de seleção de permissionário */}
-        <PermissionarioPopup
-          isOpen={isOpen}
-          onClose={onClose}
-          onSelect={handlePermissionarioSelect}
-        />
-      </div>
+      </main>
     </>
   );
 };

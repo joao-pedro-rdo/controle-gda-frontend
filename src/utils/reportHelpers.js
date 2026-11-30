@@ -22,6 +22,19 @@ export const formatDateForAPI = (dateString) => {
 };
 
 /**
+ * Observação de um registro do leitor (pessoa ou veículo).
+ */
+export const recordNote = (record) => {
+  const notes = [];
+  if (record.cancelledAt) notes.push(`Desfeito por ${record.cancelledBy}`);
+  if (record.closeReason === 'SAIDA_NAO_REGISTRADA') notes.push('Saída não registrada');
+  if (record.medium === 'manual') notes.push('Registro manual');
+  return notes.join(' - ');
+};
+
+const carText = (entry) => [entry.carModel, entry.color].filter(Boolean).join(' - ');
+
+/**
  * Determina o tipo de usuário baseado nas flags
  */
 export const getUserType = (entry) => {
@@ -89,7 +102,7 @@ export const formatDataForExcel = (entries) => {
       name: visitor.name,
       idNumber: formatCpf(visitor.idNumber),
       phoneNumber: visitor.phoneNumber,
-      car: `${visitor.carModel} - ${visitor.color}`,
+      car: carText(visitor),
       licensePlate: visitor.licensePlate,
       type: visitor.type,
       time: format(new Date(visitor.time), 'HH:mm:ss'),
@@ -104,10 +117,11 @@ export const formatDataForExcel = (entries) => {
       day: format(new Date(entry.time), 'dd/MM/yyyy'),
       name: entry.name,
       idNumber: formatCpf(entry.idNumber),
-      car: `${entry.carModel} - ${entry.color}`,
+      car: carText(entry),
       licensePlate: entry.licensePlate,
       type: entry.type,
       time: format(new Date(entry.time), 'HH:mm:ss'),
+      note: recordNote(entry),
     }))
     .sort((a, b) => a.datetime - b.datetime);
 
@@ -122,6 +136,7 @@ export const formatDataForExcel = (entries) => {
       color: entry.color || 'N/A',
       type: entry.type,
       time: format(new Date(entry.time), 'HH:mm:ss'),
+      note: recordNote(entry),
       hasPhoto: entry.imagePath ? 'Sim' : 'Não',
     }))
     .sort((a, b) => a.datetime - b.datetime);

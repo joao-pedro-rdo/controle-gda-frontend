@@ -131,15 +131,20 @@ const Dashboard = () => {
                         <Box mt="1" as="h4" lineHeight="tight">
                           Telefone: <strong>{el.phoneNumber}</strong>
                         </Box>
-                        <Box mt="1" as="h4" lineHeight="tight">
-                          Carro:{" "}
-                          <strong>
-                            {el.carModel} - {el.color}
-                          </strong>
-                        </Box>
-                        <Box mt="1" as="h4" lineHeight="tight">
-                          Placa: <strong>{el.licensePlate}</strong>
-                        </Box>
+                        {/* Permissionário: o veículo tem registro próprio */}
+                        {el.licensePlate && (
+                          <>
+                            <Box mt="1" as="h4" lineHeight="tight">
+                              Carro:{" "}
+                              <strong>
+                                {el.carModel} - {el.color}
+                              </strong>
+                            </Box>
+                            <Box mt="1" as="h4" lineHeight="tight">
+                              Placa: <strong>{el.licensePlate}</strong>
+                            </Box>
+                          </>
+                        )}
                         <Box mt="1" as="h4" lineHeight="tight">
                           Destino: <strong>{el.target}</strong>
                         </Box>

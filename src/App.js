@@ -10,8 +10,8 @@ import ListVehicles from "./routes/ListVehicles";
 import Report from "./routes/Report";
 import Users from "./routes/Users";
 import ChangePassword from "./routes/ChangePassword";
-import Permissionarios from "./routes/Permissionarios";
-import ListPermissionarios from "./routes/ListPermissionarios";
+import { PersonFormPage, PersonListPage } from "./routes/PersonPages";
+import VehicleReport from "./routes/VehicleReport";
 import ScheduleVisitor from "./routes/ScheduleVisitor"; // Nova importação
 import ScheduledVisitors from "./routes/ScheduledVisitors"; // Nova importação
 import ManageScheduledVisitors from "./routes/ManageScheduledVisitors";
@@ -109,7 +109,7 @@ const App = () => {
             path="/permissionarios"
             element={
               <RequireAuth>
-                <Permissionarios />
+                <PersonFormPage kind="permissionario" />
               </RequireAuth>
             }
           />
@@ -118,7 +118,7 @@ const App = () => {
             path="/lista-permissionarios"
             element={
               <RequireAuth>
-                <ListPermissionarios />
+                <PersonListPage kind="permissionario" />
               </RequireAuth>
             }
           />
@@ -145,6 +145,48 @@ const App = () => {
             element={
               <RequireAuth>
                 <ManageScheduledVisitors />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/permissionarios/:id"
+            element={
+              <RequireAuth>
+                <PersonFormPage kind="permissionario" />
+              </RequireAuth>
+            }
+          />
+          {/* S2 */}
+          <Route
+            path="/militares"
+            element={
+              <RequireAuth>
+                <PersonFormPage kind="militar" />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/militares/:id"
+            element={
+              <RequireAuth>
+                <PersonFormPage kind="militar" />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/lista-militares"
+            element={
+              <RequireAuth>
+                <PersonListPage kind="militar" />
+              </RequireAuth>
+            }
+          />
+          {/* S2 - SCMT */}
+          <Route
+            path="/relatorio-veiculos"
+            element={
+              <RequireAuth>
+                <VehicleReport />
               </RequireAuth>
             }
           />
