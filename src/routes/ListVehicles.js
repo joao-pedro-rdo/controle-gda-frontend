@@ -4,6 +4,8 @@ import {
     Badge,
     Button,
     Input,
+    InputGroup,
+    InputLeftElement,
     Modal,
     ModalBody,
     ModalCloseButton,
@@ -21,6 +23,9 @@ import {
 } from "@chakra-ui/react";
 import CsvImport from "../components/CsvImport";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
+import RowAction from "../components/RowAction";
+import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import OwnerPicker from "../components/features/Vehicle/OwnerPicker";
 import { useAuth } from "../context/AuthContext";
@@ -99,12 +104,7 @@ const ListVehicles = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             <Navbar />
-            <div className="bg-white shadow print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Veículos</h1>
-                    <p className="mt-2 text-sm text-gray-600">Veículos de militares e permissionários.</p>
-                </div>
-            </div>
+            <PageHeader icon="veiculo" title="Veículos" subtitle="Veículos de militares e permissionários." />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
                 <div className="flex flex-col md:flex-row gap-3">
@@ -115,21 +115,32 @@ const ListVehicles = () => {
                         <option value="inactive">Inativos</option>
                         <option value="all">Todos</option>
                     </Select>
-                    <Input placeholder="Buscar por placa, modelo, dono ou CPF" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+                    <InputGroup>
+                        <InputLeftElement pointerEvents="none">
+                            <ICONS.buscar aria-hidden="true" className="text-brand-500" />
+                        </InputLeftElement>
+                        <Input placeholder="Buscar por placa, modelo, dono ou CPF" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+                    </InputGroup>
                     <CsvImport entity="vehicles" onImported={load} />
-                    <Button as={Link} to="/veiculos" colorScheme="red" flexShrink={0}>
+                    <Button as={Link} to="/veiculos" colorScheme="brand" flexShrink={0} leftIcon={<ICONS.novo aria-hidden="true" />}>
                         Novo Veículo
                     </Button>
                 </div>
 
                 {loading && <p className="text-gray-600 py-8 text-center">Carregando veículos...</p>}
-                {error && <p className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</p>}
+                {error && (
+                    <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-700 flex items-center gap-2">
+                        <ICONS.aviso aria-hidden="true" /> {error}
+                    </p>
+                )}
                 {!loading && !error && shown.length === 0 && (
-                    <p className="text-gray-600 py-8 text-center">Nenhum veículo encontrado.</p>
+                    <p className="text-gray-600 py-8 text-center flex items-center justify-center gap-2">
+                        <ICONS.vazio aria-hidden="true" /> Nenhum veículo encontrado.
+                    </p>
                 )}
                 {!loading && !error && shown.length > 0 && (
                     <div className="bg-white rounded-lg shadow overflow-x-auto">
-                        <Table size="sm">
+                        <Table size="sm" className="tabela-cartoes">
                             <Thead>
                                 <Tr>
                                     <Th>Placa</Th>
@@ -142,38 +153,39 @@ const ListVehicles = () => {
                             <Tbody>
                                 {shown.map((v) => (
                                     <Tr key={v.id}>
-                                        <Td fontWeight="bold">
-                                            {v.licensePlate} {!v.active && <Badge colorScheme="orange">Inativo</Badge>}
+                                        <Td data-label="Placa" fontWeight="bold">
+                                            {v.licensePlate} {!v.active && <Badge colorScheme="warning">Inativo</Badge>}
                                         </Td>
-                                        <Td>
+                                        <Td data-label="Veículo">
                                             {v.carModel} - {v.color}
                                         </Td>
-                                        <Td>
+                                        <Td data-label="Dono">
                                             {v.owner ? (
                                                 <>
                                                     {v.owner.name} <Badge>{OWNER_LABELS[v.owner.type]}</Badge>{" "}
-                                                    {!v.owner.active && <Badge colorScheme="orange">Inativo</Badge>}{" "}
-                                                    {v.owner.cnhPending && <Badge colorScheme="yellow">CNH pendente</Badge>}
+                                                    {!v.owner.active && <Badge colorScheme="warning">Inativo</Badge>}{" "}
+                                                    {v.owner.cnhPending && <Badge colorScheme="warning">CNH pendente</Badge>}
                                                 </>
                                             ) : (
-                                                <Badge colorScheme="red">Sem dono</Badge>
+                                                <Badge colorScheme="danger" display="inline-flex" alignItems="center" gap={1}>
+                                                    <ICONS.semDono aria-hidden="true" /> Sem dono
+                                                </Badge>
                                             )}
                                         </Td>
-                                        <Td whiteSpace="nowrap">{v.owner?.cpf ? formatCpf(v.owner.cpf) : "-"}</Td>
+                                        <Td data-label="CPF" whiteSpace="nowrap">{v.owner?.cpf ? formatCpf(v.owner.cpf) : "-"}</Td>
                                         <Td textAlign="right" whiteSpace="nowrap">
-                                            <Button size="sm" colorScheme="green" variant="outline" mr={2} onClick={() => downloadQr("vehicle", v.licensePlate, v.licensePlate)}>
-                                                QR Code
-                                            </Button>
-                                            <Button size="sm" colorScheme="purple" variant="outline" mr={2} onClick={() => { setOwner(null); setLinking(v); }}>
-                                                {v.owner ? "Transferir" : "Vincular"}
-                                            </Button>
-                                            <Button as={Link} to={`/veiculos/${v.id}`} size="sm" colorScheme="blue" variant="outline" mr={2}>
-                                                Editar
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                colorScheme={v.active ? "orange" : "teal"}
-                                                variant="outline"
+                                            <RowAction icon="qr" label="QR Code" colorScheme="brand" onClick={() => downloadQr("vehicle", v.licensePlate, v.licensePlate)} />
+                                            <RowAction
+                                                icon="transferir"
+                                                label={v.owner ? "Transferir" : "Vincular"}
+                                                colorScheme="brand"
+                                                onClick={() => { setOwner(null); setLinking(v); }}
+                                            />
+                                            <RowAction icon="editar" label="Editar" colorScheme="brand" as={Link} to={`/veiculos/${v.id}`} />
+                                            <RowAction
+                                                icon={v.active ? "inativar" : "reativar"}
+                                                label={v.active ? "Inativar" : "Reativar"}
+                                                colorScheme={v.active ? "warning" : "success"}
                                                 isDisabled={busy}
                                                 onClick={() =>
                                                     run(
@@ -181,9 +193,7 @@ const ListVehicles = () => {
                                                         v.active ? "Veículo inativado" : "Veículo reativado"
                                                     )
                                                 }
-                                            >
-                                                {v.active ? "Inativar" : "Reativar"}
-                                            </Button>
+                                            />
                                         </Td>
                                     </Tr>
                                 ))}
@@ -205,7 +215,8 @@ const ListVehicles = () => {
                         {linking && <OwnerPicker value={owner} onChange={setOwner} />}
                         <Button
                             mt={4}
-                            colorScheme="red"
+                            colorScheme="brand"
+                            leftIcon={<ICONS.confirmar aria-hidden="true" />}
                             isDisabled={!owner}
                             isLoading={busy}
                             onClick={() =>

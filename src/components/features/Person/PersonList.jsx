@@ -10,6 +10,8 @@ import {
     Badge,
     Button,
     Input,
+    InputGroup,
+    InputLeftElement,
     Select,
     Table,
     Tbody,
@@ -22,6 +24,8 @@ import {
 import client from "../../../services/client";
 import CsvImport from "../../CsvImport";
 import VisitorImage from "../../VisitorImage";
+import RowAction from "../../RowAction";
+import { ICONS } from "../../icons";
 import { PERSON_KINDS } from "./personKinds";
 import { downloadQr } from "../../../utils/qr";
 import { apiErrorMessage, digitsOnly, formatCpf } from "../../../utils/validation";
@@ -97,21 +101,32 @@ const PersonList = ({ kind }) => {
                     <option value="inactive">Inativos</option>
                     <option value="all">Todos</option>
                 </Select>
-                <Input placeholder="Buscar por nome, CPF ou placa" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+                <InputGroup>
+                    <InputLeftElement pointerEvents="none">
+                        <ICONS.buscar aria-hidden="true" className="text-brand-500" />
+                    </InputLeftElement>
+                    <Input placeholder="Buscar por nome, CPF ou placa" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
+                </InputGroup>
                 <CsvImport entity={config.csv} onImported={load} />
-                <Button as={Link} to={config.formPath} colorScheme="red" flexShrink={0}>
+                <Button as={Link} to={config.formPath} colorScheme="brand" flexShrink={0} leftIcon={<ICONS.novo aria-hidden="true" />}>
                     Novo {config.one}
                 </Button>
             </div>
 
             {loading && <p className="text-gray-600 py-8 text-center">Carregando...</p>}
-            {error && <p className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</p>}
+            {error && (
+                <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-700 flex items-center gap-2">
+                    <ICONS.aviso aria-hidden="true" /> {error}
+                </p>
+            )}
             {!loading && !error && shown.length === 0 && (
-                <p className="text-gray-600 py-8 text-center">Nenhum cadastro encontrado.</p>
+                <p className="text-gray-600 py-8 text-center flex items-center justify-center gap-2">
+                    <ICONS.vazio aria-hidden="true" /> Nenhum cadastro encontrado.
+                </p>
             )}
             {!loading && !error && shown.length > 0 && (
                 <div className="bg-white rounded-lg shadow overflow-x-auto">
-                    <Table size="sm">
+                    <Table size="sm" className="tabela-cartoes">
                         <Thead>
                             <Tr>
                                 <Th>Foto</Th>
@@ -125,40 +140,38 @@ const PersonList = ({ kind }) => {
                         <Tbody>
                             {shown.map((p) => (
                                 <Tr key={p.id}>
-                                    <Td>
+                                    <Td data-label="Foto">
                                         <VisitorImage imagePath={p.imagePath} alt={p.completeName} boxSize="48px" />
                                     </Td>
-                                    <Td>
+                                    <Td data-label={config.one}>
                                         <div className="font-semibold">{config.label(p)}</div>
                                         {kind === "militar" && <div className="text-xs text-gray-500">{p.completeName}</div>}
-                                        {!p.active && <Badge colorScheme="orange">Inativo</Badge>}{" "}
-                                        {p.pg === null && <Badge colorScheme="yellow">P/G pendente</Badge>}
+                                        {!p.active && <Badge colorScheme="warning">Inativo</Badge>}{" "}
+                                        {p.pg === null && <Badge colorScheme="warning">P/G pendente</Badge>}
                                     </Td>
-                                    <Td whiteSpace="nowrap">
-                                        {p.CPF ? formatCpf(p.CPF) : <Badge colorScheme="yellow">CPF pendente</Badge>}
+                                    <Td data-label="CPF" whiteSpace="nowrap">
+                                        {p.CPF ? formatCpf(p.CPF) : <Badge colorScheme="warning">CPF pendente</Badge>}
                                     </Td>
-                                    <Td>{kind === "militar" ? [p.company, p.section].filter(Boolean).join(" / ") : p.local}</Td>
-                                    <Td>
+                                    <Td data-label={kind === "militar" ? "Esqd / Seção" : "Local"}>{kind === "militar" ? [p.company, p.section].filter(Boolean).join(" / ") : p.local}</Td>
+                                    <Td data-label="Veículos">
                                         {p.vehicles.map((v) => v.licensePlate).join(", ") || "-"}{" "}
-                                        {p.vehicles.length > 0 && !p.driverLicense && <Badge colorScheme="yellow">CNH pendente</Badge>}
+                                        {p.vehicles.length > 0 && !p.driverLicense && <Badge colorScheme="warning">CNH pendente</Badge>}
                                     </Td>
                                     <Td textAlign="right" whiteSpace="nowrap">
-                                        <Button
-                                            size="sm"
-                                            colorScheme="green"
-                                            variant="outline"
-                                            mr={2}
+                                        <RowAction
+                                            icon="qr"
+                                            label="QR Code"
+                                            colorScheme="brand"
                                             isDisabled={!p.CPF}
                                             onClick={() => downloadQr(kind, p.CPF, `${config.label(p)}_${p.CPF}`)}
-                                        >
-                                            QR Code
-                                        </Button>
-                                        <Button as={Link} to={`${config.formPath}/${p.id}`} size="sm" colorScheme="blue" variant="outline" mr={2}>
-                                            Editar
-                                        </Button>
-                                        <Button size="sm" colorScheme={p.active ? "orange" : "teal"} variant="outline" onClick={() => setChanging(p)}>
-                                            {p.active ? "Inativar" : "Reativar"}
-                                        </Button>
+                                        />
+                                        <RowAction icon="editar" label="Editar" colorScheme="brand" as={Link} to={`${config.formPath}/${p.id}`} />
+                                        <RowAction
+                                            icon={p.active ? "inativar" : "reativar"}
+                                            label={p.active ? "Inativar" : "Reativar"}
+                                            colorScheme={p.active ? "warning" : "success"}
+                                            onClick={() => setChanging(p)}
+                                        />
                                     </Td>
                                 </Tr>
                             ))}
@@ -186,10 +199,17 @@ const PersonList = ({ kind }) => {
                             )}
                         </AlertDialogBody>
                         <AlertDialogFooter>
-                            <Button ref={cancelRef} onClick={() => setChanging(null)} isDisabled={busy}>
+                            <Button ref={cancelRef} leftIcon={<ICONS.voltar aria-hidden="true" />} onClick={() => setChanging(null)} isDisabled={busy}>
                                 Voltar
                             </Button>
-                            <Button colorScheme={changing?.active ? "orange" : "teal"} ml={3} onClick={setActive} isLoading={busy}>
+                            <Button
+                                colorScheme={changing?.active ? "warning" : "success"}
+                                variant={changing?.active ? "outline" : "solid"}
+                                ml={3}
+                                leftIcon={changing?.active ? <ICONS.inativar aria-hidden="true" /> : <ICONS.reativar aria-hidden="true" />}
+                                onClick={setActive}
+                                isLoading={busy}
+                            >
                                 {changing?.active ? "Inativar" : "Reativar"}
                             </Button>
                         </AlertDialogFooter>

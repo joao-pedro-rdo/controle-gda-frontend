@@ -38,7 +38,7 @@ body {
   }
   .tabela-cartoes td[data-label] {
     position: relative;
-    padding-left: 42%;
+    padding-left: 44%;
     min-height: 44px;
   }
   .tabela-cartoes td[data-label]::before {

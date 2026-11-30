@@ -23,12 +23,13 @@ import {
     ModalBody,
     ModalCloseButton,
 } from "@chakra-ui/react";
-import { MdAdd } from "react-icons/md";
 import { AuthContext } from "../context/AuthContext";
 import { useUnauthorizedPeople } from "../hooks/useUnauthorizedPeople";
 import UnauthorizedPersonCard from "../components/features/Unauthorized/UnauthorizedPersonCard";
 import { PessoaNaoAutorizadaForm } from "../components/features/Unauthorized/PessoaNaoAutorizadaForm";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
+import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 
 export const PessoasNaoAutorizadas = () => {
@@ -93,27 +94,21 @@ export const PessoasNaoAutorizadas = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             <Navbar />
-            <div className="bg-white shadow print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center">
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-                            Pessoas Não Autorizadas
-                        </h1>
-                        <p className="mt-2 text-sm text-gray-600">
-                            Gerencie a lista de pessoas com acesso restrito.
-                        </p>
-                    </div>
-                    {canEdit && (
-                        <Button
-                            leftIcon={<MdAdd />}
-                            colorScheme="red"
-                            onClick={handleCreateNew}
-                        >
-                            Cadastrar Nova Pessoa
-                        </Button>
-                    )}
-                </div>
-            </div>
+            <PageHeader
+                icon="bloqueado"
+                title="Pessoas Não Autorizadas"
+                subtitle="Gerencie a lista de pessoas com acesso restrito."
+            >
+                {canEdit && (
+                    <Button
+                        leftIcon={<ICONS.novo aria-hidden="true" />}
+                        colorScheme="brand"
+                        onClick={handleCreateNew}
+                    >
+                        Cadastrar Nova Pessoa
+                    </Button>
+                )}
+            </PageHeader>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 <Alert status="warning" mb="6" rounded="md">
@@ -129,7 +124,7 @@ export const PessoasNaoAutorizadas = () => {
 
                 {loading && (
                     <Flex justify="center" p={8}>
-                        <Spinner size="lg" color="red.500" />
+                        <Spinner size="lg" color="brand.500" />
                     </Flex>
                 )}
 
@@ -142,7 +137,8 @@ export const PessoasNaoAutorizadas = () => {
 
                 {!loading && !error && people.length === 0 && (
                     <Box textAlign="center" p={8}>
-                        <Text fontSize="lg" color="gray.500">
+                        <Text fontSize="lg" color="gray.600" display="flex" alignItems="center" justifyContent="center" gap={2}>
+                            <ICONS.vazio aria-hidden="true" />
                             Nenhuma pessoa não autorizada cadastrada
                         </Text>
                     </Box>
@@ -196,10 +192,10 @@ export const PessoasNaoAutorizadas = () => {
                             Tem certeza que deseja remover <strong>{toDelete?.nome}</strong> da lista?
                         </AlertDialogBody>
                         <AlertDialogFooter>
-                            <Button ref={cancelRef} onClick={onDeleteClose}>
+                            <Button ref={cancelRef} leftIcon={<ICONS.cancelar aria-hidden="true" />} onClick={onDeleteClose}>
                                 Cancelar
                             </Button>
-                            <Button colorScheme="red" onClick={confirmDelete} ml={3}>
+                            <Button colorScheme="danger" leftIcon={<ICONS.excluir aria-hidden="true" />} onClick={confirmDelete} ml={3}>
                                 Excluir
                             </Button>
                         </AlertDialogFooter>

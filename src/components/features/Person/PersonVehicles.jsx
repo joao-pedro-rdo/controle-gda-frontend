@@ -5,6 +5,8 @@ import client from "../../../services/client";
 import { downloadQr } from "../../../utils/qr";
 import { apiErrorMessage, isValidPlate } from "../../../utils/validation";
 import { OWNER_LABELS } from "../../../utils/access";
+import RowAction from "../../RowAction";
+import { ICONS } from "../../icons";
 
 // Veículos de um militar/permissionário, com vínculo de um já cadastrado.
 const PersonVehicles = ({ kind, person, onChanged }) => {
@@ -59,7 +61,8 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                     as={Link}
                     to={`/veiculos?ownerType=${kind}&ownerId=${person.id}`}
                     size="sm"
-                    colorScheme="red"
+                    colorScheme="brand"
+                    leftIcon={<ICONS.novo aria-hidden="true" />}
                     isDisabled={!person.active}
                 >
                     Cadastrar novo veículo
@@ -74,13 +77,14 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                         <span className="flex-1">
                             {vehicle.carModel} - {vehicle.color}
                         </span>
-                        {!vehicle.active && <Badge colorScheme="orange">Inativo</Badge>}
-                        <Button size="sm" colorScheme="green" variant="outline" onClick={() => downloadQr("vehicle", vehicle.licensePlate, vehicle.licensePlate)}>
-                            QR Code
-                        </Button>
-                        <Button as={Link} to={`/veiculos/${vehicle.id}`} size="sm" variant="outline">
-                            Editar
-                        </Button>
+                        {!vehicle.active && <Badge colorScheme="warning">Inativo</Badge>}
+                        <RowAction
+                            icon="qr"
+                            label="QR Code"
+                            colorScheme="brand"
+                            onClick={() => downloadQr("vehicle", vehicle.licensePlate, vehicle.licensePlate)}
+                        />
+                        <RowAction icon="editar" label="Editar" colorScheme="brand" as={Link} to={`/veiculos/${vehicle.id}`} />
                     </li>
                 ))}
             </ul>
@@ -100,7 +104,7 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                             w="180px"
                         />
                     </div>
-                    <Button type="submit" variant="outline" isLoading={busy && !found}>
+                    <Button type="submit" variant="outline" colorScheme="brand" leftIcon={<ICONS.buscar aria-hidden="true" />} isLoading={busy && !found}>
                         Buscar
                     </Button>
                 </form>
@@ -114,7 +118,13 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                             ? `Dono atual: ${found.owner.name} (${OWNER_LABELS[found.owner.type]})`
                             : "Sem dono vinculado"}
                     </span>
-                    <Button colorScheme={found.owner ? "orange" : "green"} onClick={link} isLoading={busy}>
+                    <Button
+                        colorScheme={found.owner ? "warning" : "brand"}
+                        variant={found.owner ? "outline" : "solid"}
+                        leftIcon={found.owner ? <ICONS.transferir aria-hidden="true" /> : <ICONS.confirmar aria-hidden="true" />}
+                        onClick={link}
+                        isLoading={busy}
+                    >
                         {found.owner ? "Transferir para este cadastro" : "Vincular"}
                     </Button>
                 </div>

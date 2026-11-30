@@ -10,6 +10,8 @@ import {
     Badge,
     Button,
     Input,
+    InputGroup,
+    InputLeftElement,
     Modal,
     ModalBody,
     ModalCloseButton,
@@ -28,6 +30,9 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
+import RowAction from "../components/RowAction";
+import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import ScheduleVisitorForm from "../components/features/Visitor/ScheduleVisitorForm";
 import { useAuth } from "../context/AuthContext";
@@ -111,19 +116,15 @@ const ManageScheduledVisitors = () => {
         <div className="min-h-screen bg-gray-50">
             <Navbar />
 
-            <div className="bg-white shadow">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl md:text-3xl font-bold text-gray-900">🗂️ Gerenciar Agendamentos</h1>
-                        <p className="mt-2 text-sm text-gray-600">
-                            Agendamentos ainda não confirmados pela Guarda. Depois da entrada, o registro vai para o relatório.
-                        </p>
-                    </div>
-                    <Button as={Link} to="/agendar-visitante" colorScheme="red">
-                        Novo Agendamento
-                    </Button>
-                </div>
-            </div>
+            <PageHeader
+                icon="agendamento"
+                title="Gerenciar Agendamentos"
+                subtitle="Agendamentos ainda não confirmados pela Guarda. Depois da entrada, o registro vai para o relatório."
+            >
+                <Button as={Link} to="/agendar-visitante" colorScheme="brand" leftIcon={<ICONS.novo aria-hidden="true" />}>
+                    Novo Agendamento
+                </Button>
+            </PageHeader>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
                 <div className="flex flex-col md:flex-row gap-3">
@@ -131,25 +132,34 @@ const ManageScheduledVisitors = () => {
                         <option value="upcoming">De hoje em diante</option>
                         <option value="all">Todos (inclui vencidos)</option>
                     </Select>
-                    <Input
-                        placeholder="Buscar por nome, CPF, destino ou contato"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        bg="white"
-                    />
+                    <InputGroup>
+                        <InputLeftElement pointerEvents="none">
+                            <ICONS.buscar aria-hidden="true" className="text-brand-500" />
+                        </InputLeftElement>
+                        <Input
+                            placeholder="Buscar por nome, CPF, destino ou contato"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            bg="white"
+                        />
+                    </InputGroup>
                 </div>
 
                 {loading && <p className="text-gray-600 py-8 text-center">Carregando agendamentos...</p>}
                 {error && (
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</div>
+                    <div className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-700 flex items-center gap-2">
+                        <ICONS.aviso aria-hidden="true" /> {error}
+                    </div>
                 )}
                 {!loading && !error && filtered.length === 0 && (
-                    <p className="text-gray-600 py-8 text-center">Nenhum agendamento encontrado.</p>
+                    <p className="text-gray-600 py-8 text-center flex items-center justify-center gap-2">
+                        <ICONS.vazio aria-hidden="true" /> Nenhum agendamento encontrado.
+                    </p>
                 )}
 
                 {!loading && !error && filtered.length > 0 && (
                     <div className="bg-white rounded-lg shadow overflow-x-auto">
-                        <Table size="sm">
+                        <Table size="sm" className="tabela-cartoes">
                             <Thead>
                                 <Tr>
                                     <Th>Data / Hora</Th>
@@ -167,19 +177,21 @@ const ManageScheduledVisitors = () => {
                                     const overdue = when < now;
                                     return (
                                         <Tr key={item.id}>
-                                            <Td whiteSpace="nowrap">
+                                            <Td data-label="Data / Hora" whiteSpace="nowrap">
                                                 <div className="font-semibold">
                                                     {format(when, "dd/MM/yyyy", { locale: ptBR })}
                                                 </div>
                                                 <div className="text-gray-600">{format(when, "HH:mm")}</div>
-                                                {overdue && <Badge colorScheme="orange">Vencido</Badge>}
+                                                {overdue && <Badge colorScheme="warning" display="inline-flex" alignItems="center" gap={1}>
+                                                        <ICONS.aviso aria-hidden="true" /> Vencido
+                                                    </Badge>}
                                             </Td>
-                                            <Td>
+                                            <Td data-label="Visitante">
                                                 <div className="font-medium">{item.name}</div>
                                                 <div className="text-gray-500 text-xs">{item.phoneNumber}</div>
                                             </Td>
-                                            <Td whiteSpace="nowrap">{formatCpf(item.idNumber)}</Td>
-                                            <Td>
+                                            <Td data-label="CPF" whiteSpace="nowrap">{formatCpf(item.idNumber)}</Td>
+                                            <Td data-label="Veículo">
                                                 {item.licensePlate ? (
                                                     <>
                                                         <div>{item.licensePlate}</div>
@@ -191,15 +203,11 @@ const ManageScheduledVisitors = () => {
                                                     "A pé"
                                                 )}
                                             </Td>
-                                            <Td>{item.target}</Td>
-                                            <Td>{item.contactPerson}</Td>
+                                            <Td data-label="Destino">{item.target}</Td>
+                                            <Td data-label="Contato">{item.contactPerson}</Td>
                                             <Td textAlign="right" whiteSpace="nowrap">
-                                                <Button size="sm" colorScheme="blue" variant="outline" mr={2} onClick={() => setEditing(item)}>
-                                                    Editar
-                                                </Button>
-                                                <Button size="sm" colorScheme="red" variant="outline" onClick={() => setDeleting(item)}>
-                                                    Excluir
-                                                </Button>
+                                                <RowAction icon="editar" label="Editar" colorScheme="brand" onClick={() => setEditing(item)} />
+                                                <RowAction icon="excluir" label="Excluir" colorScheme="danger" onClick={() => setDeleting(item)} />
                                             </Td>
                                         </Tr>
                                     );
@@ -242,10 +250,10 @@ const ManageScheduledVisitors = () => {
                             ? Esta ação não pode ser desfeita.
                         </AlertDialogBody>
                         <AlertDialogFooter>
-                            <Button ref={cancelRef} onClick={() => setDeleting(null)} isDisabled={deletingBusy}>
+                            <Button ref={cancelRef} leftIcon={<ICONS.voltar aria-hidden="true" />} onClick={() => setDeleting(null)} isDisabled={deletingBusy}>
                                 Voltar
                             </Button>
-                            <Button colorScheme="red" ml={3} onClick={handleDelete} isLoading={deletingBusy}>
+                            <Button colorScheme="danger" ml={3} leftIcon={<ICONS.excluir aria-hidden="true" />} onClick={handleDelete} isLoading={deletingBusy}>
                                 Excluir
                             </Button>
                         </AlertDialogFooter>

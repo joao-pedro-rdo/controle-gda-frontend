@@ -9,6 +9,7 @@ import {
     ModalOverlay,
 } from "@chakra-ui/react";
 import client from "../services/client";
+import { ICONS } from "./icons";
 import { apiErrorMessage } from "../utils/validation";
 
 const ENTITIES = {
@@ -97,7 +98,7 @@ const CsvImport = ({ entity, onImported }) => {
 
     return (
         <>
-            <Button variant="outline" colorScheme="blue" flexShrink={0} onClick={() => setOpen(true)}>
+            <Button variant="outline" colorScheme="brand" flexShrink={0} leftIcon={<ICONS.importar aria-hidden="true" />} onClick={() => setOpen(true)}>
                 Importar CSV
             </Button>
             <Modal isOpen={open} onClose={close} size="2xl" scrollBehavior="inside">
@@ -115,24 +116,28 @@ const CsvImport = ({ entity, onImported }) => {
                         {config.note && <p className="text-sm text-gray-700 mt-2">{config.note}</p>}
 
                         <div className="flex flex-wrap gap-3 mt-4">
-                            <Button variant="outline" onClick={() => downloadTemplate(entity)}>
+                            <Button variant="outline" colorScheme="brand" leftIcon={<ICONS.exportar aria-hidden="true" />} onClick={() => downloadTemplate(entity)}>
                                 Baixar modelo
                             </Button>
-                            <Button colorScheme="blue" isLoading={busy} loadingText="Importando..." onClick={() => fileRef.current.click()}>
+                            <Button colorScheme="brand" leftIcon={<ICONS.importar aria-hidden="true" />} isLoading={busy} loadingText="Importando..." onClick={() => fileRef.current.click()}>
                                 Escolher arquivo
                             </Button>
                             <input ref={fileRef} type="file" accept=".csv" hidden onChange={handleFile} aria-label="Arquivo CSV" />
                         </div>
 
-                        {error && <p className="bg-red-50 border border-red-200 text-red-800 rounded-lg p-3 mt-4">{error}</p>}
+                        {error && (
+                            <p className="bg-danger-50 border border-danger-200 text-danger-700 rounded-lg p-3 mt-4 flex items-center gap-2">
+                                <ICONS.aviso aria-hidden="true" /> {error}
+                            </p>
+                        )}
                         {results && (
                             <div className="mt-4">
                                 <p className="font-semibold">
                                     {results.total} linhas: {results.sucessos} importadas, {results.duplicados} duplicadas,{" "}
                                     {results.falhas} com erro
                                 </p>
-                                <IssueList title="Não importadas" issues={results.erros} color="bg-red-50 text-red-800" />
-                                <IssueList title="Importadas com ressalva" issues={results.avisos} color="bg-yellow-50 text-yellow-900" />
+                                <IssueList title="Não importadas" issues={results.erros} color="bg-danger-50 text-danger-700" />
+                                <IssueList title="Importadas com ressalva" issues={results.avisos} color="bg-warning-50 text-warning-800" />
                             </div>
                         )}
                     </ModalBody>
