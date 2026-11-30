@@ -1,7 +1,7 @@
 import { StrictMode, act } from "react";
 
 import { createRoot } from "react-dom/client";
-import QRCodeInput from "./index";
+import QRCodeInput, { resetCameraQueue } from "./index";
 
 // O Jest do CRA não resolve os "exports" do Chakra.
 jest.mock("@chakra-ui/react", () => ({
@@ -44,6 +44,8 @@ const clickSwitch = () => act(() => { container.querySelector("button").click();
 beforeEach(() => {
     global.IS_REACT_ACT_ENVIRONMENT = true;
     mockInstances.length = 0;
+    // A fila da câmera é do módulo: um teste não pode prender o seguinte.
+    resetCameraQueue();
     mockStartImpl = () => Promise.resolve();
     mockToast.mockClear();
     Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: jest.fn() }, configurable: true });
@@ -142,21 +144,86 @@ test("start que falha: não chama stop", async () => {
 const mountWith = (onScan, onError) =>
     act(() => root.render(<QRCodeInput onScan={onScan} onError={onError} showRawData />));
 
-test("depois de sair não há toast, onScan nem onError", async () => {
+test("depois de trocar de câmera ou sair não há toast, onScan nem onError", async () => {
+    let now = Date.now();
+    const nowSpy = jest.spyOn(Date, "now").mockImplementation(() => now);
     const onScan = jest.fn();
     const onError = jest.fn();
-    mountWith(onScan, onError);
+    // Dispara os retornos da câmera fora do intervalo que segura os toasts.
+    const fire = (index) => {
+        const [, , onSuccess, onFailure] = mockInstances[index].start.mock.calls[0];
+        [onScan, onError, mockToast].forEach((fn) => fn.mockClear());
+        now += 60000;
+        onSuccess('{"a":1}', '{"a":1}');
+        onSuccess("lixo", "lixo");
+        onFailure({ name: "Outro", message: "falha crítica" });
+        return [onScan, onError, mockToast].map((fn) => fn.mock.calls.length);
+    };
+    try {
+        mountWith(onScan, onError);
+        await flush();
+        // Controle: com a câmera aberta os três são chamados.
+        expect(fire(0)).toEqual([2, 1, 1]);
+
+        // A antiga fica muda mesmo com a nova já aberta.
+        clickSwitch();
+        await flush();
+        expect(fire(1)).toEqual([2, 1, 1]);
+        expect(fire(0)).toEqual([0, 0, 0]);
+
+        unmount();
+        await flush();
+        expect(fire(1)).toEqual([0, 0, 0]);
+    } finally {
+        nowSpy.mockRestore();
+    }
+});
+
+test("sair e voltar logo: a nova câmera espera a anterior desligar", async () => {
+    const order = [];
+    let stopped;
+    mount();
     await flush();
-    const [, , onSuccess, onFailure] = mockInstances[0].start.mock.calls[0];
+    mockInstances[0].stop.mockImplementation(
+        () => new Promise((resolve) => { stopped = () => { order.push("stop"); resolve(); }; })
+    );
+    mockStartImpl = () => { order.push("start"); return Promise.resolve(); };
     unmount();
+    mount();
+    await flush(20);
+    // O stop ainda não terminou: nada abriu.
+    expect(order).toEqual([]);
+    await act(async () => stopped());
+    await flush(20);
+    expect(order).toEqual(["stop", "start"]);
+});
+
+test("sair e voltar com o start ainda pendente: espera abrir e desligar", async () => {
+    const opens = [];
+    mockStartImpl = () => new Promise((resolve) => opens.push(resolve));
+    mount();
     await flush();
-    mockToast.mockClear();
-    onSuccess('{"a":1}', '{"a":1}');
-    onSuccess("lixo", "lixo");
-    onFailure({ name: "Outro", message: "falha crítica" });
-    expect(onScan).not.toHaveBeenCalled();
-    expect(onError).not.toHaveBeenCalled();
-    expect(mockToast).not.toHaveBeenCalled();
+    unmount();
+    mount();
+    await flush(20);
+    expect(opens).toHaveLength(1);
+    await act(async () => opens[0]());
+    await flush(20);
+    expect(mockInstances[0].stop).toHaveBeenCalledTimes(1);
+    expect(opens).toHaveLength(2);
+    await act(async () => opens[1]());
+});
+
+test("stop que rejeita ao sair não trava a volta", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    mount();
+    await flush();
+    mockInstances[0].stop.mockImplementation(() => Promise.reject(new Error("não está rodando")));
+    unmount();
+    mount();
+    await flush(20);
+    expect(mockInstances[1].start).toHaveBeenCalledTimes(1);
+    errorSpy.mockRestore();
 });
 
 test("stop que rejeita não impede a próxima câmera", async () => {

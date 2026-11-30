@@ -14,6 +14,15 @@ const CamBox = styled.div`
   }
 `;
 
+// Fila única da câmera, no módulo para valer também entre montagens (câmera,
+// leitor, câmera): a próxima só abre depois que a anterior terminar de desligar.
+let cameraQueue = Promise.resolve();
+
+// Só para os testes: descarta a espera da câmera anterior.
+export const resetCameraQueue = () => {
+    cameraQueue = Promise.resolve();
+};
+
 const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
     const [isFacingUser, setIsFacingUser] = useState(false);
     const qrBoxRef = useRef(null);
@@ -21,8 +30,6 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
     const qrScannerIdRef = useRef('qr-reader-' + Math.random().toString(36).substring(2, 15));
     const lastErrorToastRef = useRef(0);
     const scannerInitializedRef = useRef(false);
-    // Limpeza da câmera anterior: a próxima só abre depois que ela terminar.
-    const previousCleanupRef = useRef(Promise.resolve());
 
     useEffect(() => {
         // Verificar se o navegador suporta as APIs necessárias
@@ -41,9 +48,8 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
     useEffect(() => {
         // Instância local: a limpeza deste efeito desliga exatamente esta câmera.
         let cancelled = false;
-        const previous = previousCleanupRef.current;
 
-        const started = previous.then(async () => {
+        const started = cameraQueue.then(async () => {
             if (cancelled) return null;
 
             const config = {
@@ -107,15 +113,14 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
             cancelled = true;
             scannerInitializedRef.current = false;
             // Espera o start terminar (ou falhar) e só então para e limpa.
-            previousCleanupRef.current = started.then(async (html5QrCode) => {
-                if (!html5QrCode) return;
-                try {
+            // Nunca rejeita: uma falha aqui não pode travar as próximas câmeras.
+            cameraQueue = started
+                .then(async (html5QrCode) => {
+                    if (!html5QrCode) return;
                     await html5QrCode.stop();
                     html5QrCode.clear();
-                } catch (err) {
-                    console.error("Erro ao parar scanner:", err);
-                }
-            });
+                })
+                .catch((err) => console.error("Erro ao parar scanner:", err));
         };
     }, [isFacingUser]);
 
