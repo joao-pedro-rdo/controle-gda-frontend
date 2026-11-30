@@ -103,7 +103,7 @@ const FrontControl = () => {
     <>
       <Navbar />
       <main
-        className={`border-t-8 ${mode === "Saída" ? "border-danger-600 bg-danger-50" : "border-success-600 bg-success-50"} min-h-screen`}
+        className={`border-t-8 ${mode === "Saída" ? "border-danger-500 bg-danger-50" : "border-success-500 bg-success-50"} min-h-screen`}
       >
         <div className="flex flex-col items-center gap-5 w-full max-w-4xl mx-auto px-4 py-6">
           <AccessModeToggle mode={mode} onChange={setMode} />
@@ -128,6 +128,7 @@ const FrontControl = () => {
                 icon={ready ? "ok" : "aviso"}
                 colorScheme={ready ? "success" : "danger"}
                 fontSize="1rem"
+                textTransform="none"
                 gap="8px"
                 className="px-4 py-2"
               >
