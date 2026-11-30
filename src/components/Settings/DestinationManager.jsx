@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
-import { FaPlus, FaTrash, FaUndo, FaMapMarkerAlt } from 'react-icons/fa';
+import { useToast } from '@chakra-ui/react';
+import { ICONS } from '../icons';
+import { FIELD_CLASS } from '../features/Visitor/InputField';
 import { useDestinations } from '../../hooks/useDestinations';
 
 const DestinationManager = () => {
   const { destinations, loading, addDestination, removeDestination, resetToDefaults } = useDestinations();
   const [newDestination, setNewDestination] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const toast = useToast();
+
+  const showError = (title) => toast({ status: 'error', title, duration: 6000, isClosable: true });
 
   const handleAdd = async () => {
     if (!newDestination.trim()) return;
@@ -16,7 +21,7 @@ const DestinationManager = () => {
     if (result.success) {
       setNewDestination('');
     } else {
-      alert('Erro ao adicionar destino: ' + result.error);
+      showError('Erro ao adicionar destino: ' + result.error);
     }
     setIsAdding(false);
   };
@@ -25,7 +30,7 @@ const DestinationManager = () => {
     if (window.confirm(`Deseja realmente remover o destino "${destination}"?`)) {
       const result = await removeDestination(destination);
       if (!result.success) {
-        alert('Erro ao remover destino: ' + result.error);
+        showError('Erro ao remover destino: ' + result.error);
       }
     }
   };
@@ -34,7 +39,7 @@ const DestinationManager = () => {
     if (window.confirm('Deseja restaurar os destinos padrão? Esta ação irá remover todos os destinos personalizados.')) {
       const result = await resetToDefaults();
       if (!result.success) {
-        alert('Erro ao restaurar destinos: ' + result.error);
+        showError('Erro ao restaurar destinos: ' + result.error);
       }
     }
   };
@@ -57,17 +62,18 @@ const DestinationManager = () => {
     <div className="bg-white shadow rounded-lg p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center">
-          <FaMapMarkerAlt className="h-5 w-5 text-blue-600 mr-2" />
+          <ICONS.destino aria-hidden="true" className="h-5 w-5 text-brand-500 mr-2" />
           <h2 className="text-lg font-semibold text-gray-900">
             Seções de Destino
           </h2>
         </div>
         <button
+          type="button"
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-3 py-1 min-h-[44px] md:min-h-0 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
           title="Restaurar destinos padrão"
         >
-          <FaUndo className="text-xs" />
+          <ICONS.desfazer aria-hidden="true" className="text-xs" />
           Restaurar Padrão
         </button>
       </div>
@@ -84,16 +90,18 @@ const DestinationManager = () => {
           onChange={(e) => setNewDestination(e.target.value)}
           onKeyPress={(e) => e.key === 'Enter' && handleAdd()}
           placeholder="Adicionar nova seção..."
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          aria-label="Nova seção de destino"
+          className={`flex-1 ${FIELD_CLASS}`}
           maxLength={50}
           disabled={isAdding}
         />
         <button
+          type="button"
           onClick={handleAdd}
           disabled={!newDestination.trim() || isAdding}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+          className="flex items-center gap-2 px-4 py-2 min-h-[44px] bg-brand-500 hover:bg-brand-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
         >
-          <FaPlus />
+          <ICONS.novo aria-hidden="true" />
           {isAdding ? 'Adicionando...' : 'Adicionar'}
         </button>
       </div>
@@ -102,7 +110,7 @@ const DestinationManager = () => {
       <div className="space-y-2 max-h-96 overflow-y-auto">
         {destinations.length === 0 ? (
           <div className="text-center py-8 text-gray-500">
-            <FaMapMarkerAlt className="h-12 w-12 mx-auto mb-2 opacity-30" />
+            <ICONS.destino aria-hidden="true" className="h-12 w-12 mx-auto mb-2 opacity-30" />
             <p>Nenhuma seção de destino cadastrada</p>
           </div>
         ) : (
@@ -113,19 +121,21 @@ const DestinationManager = () => {
             >
               <span className="font-medium text-gray-700">{destination}</span>
               <button
+                type="button"
                 onClick={() => handleRemove(destination)}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-danger-700 hover:bg-danger-50 rounded-lg transition-colors"
                 title="Remover destino"
+                aria-label={`Remover destino ${destination}`}
               >
-                <FaTrash />
+                <ICONS.excluir aria-hidden="true" />
               </button>
             </div>
           ))
         )}
       </div>
 
-      <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-        <p className="text-xs text-blue-800">
+      <div className="mt-4 p-3 bg-brand-50 border border-brand-200 rounded-lg">
+        <p className="text-xs text-brand-800">
           <strong>Dica:</strong> Estas seções aparecerão nos formulários de registro e agendamento de visitantes.
         </p>
       </div>

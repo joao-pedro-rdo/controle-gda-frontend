@@ -11,6 +11,7 @@ import { useForm } from "react-hook-form";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import client from "../services/client";
+import { ICONS } from "../components/icons";
 
 const ChangePassword = () => {
   const { register, handleSubmit } = useForm();
@@ -74,7 +75,8 @@ const ChangePassword = () => {
           justifyContent={"center"}
           mt={"4rem"}
           p={8}
-          border="1px solid #ccc"
+          border="1px solid"
+          borderColor="cardBorder"
           borderRadius={15}
         >
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -83,18 +85,18 @@ const ChangePassword = () => {
                 Mudança de Senha
               </Text>
               <Box>
-                <FormLabel>Senha antiga:</FormLabel>
+                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Senha antiga:</FormLabel>
                 <Input type="password" {...register("oldPassword")} />
               </Box>
               <Box>
-                <FormLabel>Nova Senha:</FormLabel>
+                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Nova Senha:</FormLabel>
                 <Input type="password" {...register("newPassword")} />
               </Box>
               <Box>
-                <FormLabel>Repita a nova senha:</FormLabel>
+                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Repita a nova senha:</FormLabel>
                 <Input type="password" {...register("newPasswordAgain")} />
               </Box>
-              <Button type="submit" colorScheme={"green"}>
+              <Button type="submit" colorScheme="brand" leftIcon={<ICONS.salvar aria-hidden="true" />}>
                 Alterar Senha
               </Button>
             </Flex>

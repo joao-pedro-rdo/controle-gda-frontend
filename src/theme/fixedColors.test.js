@@ -3,18 +3,7 @@ const path = require("path");
 
 // Arquivos que ainda usam cor fixa, emoji ou react-icons/md. Cada tarefa
 // seguinte remove entradas daqui; caminhos relativos a src, com "/".
-const PENDING = [
-  "components/Report/ReportFilters.jsx",
-  "components/Report/ReportTable.jsx",
-  "components/Report/ReportTableRow.jsx",
-  "components/Settings/DestinationManager.jsx",
-  "components/Settings/index.js",
-  "components/Unauthorized/index.js",
-  "routes/ChangePassword.js",
-  "routes/Report.js",
-  "routes/Users.js",
-  "routes/VehicleReport.js",
-];
+const PENDING = [];
 
 const C = "red|blue|green|orange|yellow|teal|purple|pink|indigo";
 const RULES = [

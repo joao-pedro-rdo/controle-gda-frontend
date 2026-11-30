@@ -37,6 +37,8 @@ import { useReportExport } from "../hooks/useReportExport";
 // Componentes
 import ReportFilters from "../components/Report/ReportFilters";
 import ReportTable from "../components/Report/ReportTable";
+import PageHeader from "../components/PageHeader";
+import { ICONS } from "../components/icons";
 
 const Report = () => {
   const auth = useAuth();
@@ -99,17 +101,11 @@ const Report = () => {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      {/* Header */}
-      <div className="bg-white shadow print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-            📊 Relatório de Entradas e Saídas
-          </h1>
-          <p className="mt-2 text-sm text-gray-600">
-            Consulte e exporte registros por período personalizado
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon="relatorio"
+        title="Relatório de Entradas e Saídas"
+        subtitle="Consulte e exporte registros por período personalizado"
+      />
 
       {/* Filtros - Passar o dateRange atual */}
       <ReportFilters
@@ -126,7 +122,7 @@ const Report = () => {
       {/* Loading state */}
       {isLoading && (
         <div className="flex flex-col items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
           <p className="mt-4 text-gray-600">Carregando relatório...</p>
         </div>
       )}
@@ -134,8 +130,10 @@ const Report = () => {
       {/* Error state */}
       {error && (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-red-800">❌ Erro ao carregar dados: {error}</p>
+          <div className="bg-danger-50 border border-danger-200 rounded-lg p-4">
+            <p className="text-danger-700 flex items-center gap-2">
+              <ICONS.aviso aria-hidden="true" /> Erro ao carregar dados: {error}
+            </p>
           </div>
         </div>
       )}

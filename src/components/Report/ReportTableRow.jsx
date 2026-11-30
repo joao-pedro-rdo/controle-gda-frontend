@@ -2,6 +2,7 @@ import { format } from 'date-fns';
 import VisitorImage from '../VisitorImage';
 import { getUserType, recordNote } from '../../utils/reportHelpers';
 import { formatCpf } from '../../utils/validation';
+import { ICONS } from '../icons';
 
 const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
   const formattedTime = format(new Date(entry.time), 'HH:mm:ss');
@@ -24,7 +25,7 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
         <button
           type="button"
           onClick={() => onCancel(entry)}
-          className="ml-2 underline text-red-700 print:hidden"
+          className="ml-2 inline-flex items-center min-h-[44px] md:min-h-0 underline text-danger-700 print:hidden"
         >
           Desfazer
         </button>
@@ -34,16 +35,17 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
 
   // Badges de cor por tipo
   const typeColors = {
-    Permissionário: 'bg-blue-100 text-blue-800',
-    Visitante: 'bg-purple-100 text-purple-800',
-    Militar: 'bg-green-100 text-green-800',
+    Permissionário: 'bg-brand-100 text-brand-800',
+    Visitante: 'bg-gray-100 text-gray-800',
+    Militar: 'bg-brand-100 text-brand-800',
   };
 
   // Badges de entrada/saída
   const entryTypeColors = {
-    Entrada: 'bg-green-100 text-green-800',
-    Saída: 'bg-red-100 text-red-800',
+    Entrada: 'bg-success-100 text-success-900',
+    Saída: 'bg-danger-100 text-danger-800',
   };
+  const EntryIcon = entry.type === 'Saída' ? ICONS.saida : ICONS.entrada;
 
   if (mobile) {
     return (
@@ -70,7 +72,8 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
                   <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${typeColors[userType]}`}>
                     {userType}
                   </span>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${entryTypeColors[entry.type]}`}>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium ${entryTypeColors[entry.type]}`}>
+                    <EntryIcon aria-hidden="true" />
                     {entry.type}
                   </span>
                 </div>
@@ -148,7 +151,8 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
         {car}
       </td>
       <td className="px-3 py-4 whitespace-nowrap">
-        <span className={`inline-flex items-center px-2 py-1 rounded text-xs font-medium ${entryTypeColors[entry.type]}`}>
+        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium ${entryTypeColors[entry.type]}`}>
+          <EntryIcon aria-hidden="true" />
           {entry.type}
         </span>
         {extra}

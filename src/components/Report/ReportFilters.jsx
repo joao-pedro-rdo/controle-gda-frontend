@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Button, Radio, RadioGroup, Stack } from '@chakra-ui/react';
 import styled from 'styled-components';
+import { ICONS } from '../icons';
+import { FIELD_CLASS } from '../features/Visitor/InputField';
 
 const SFormControl = styled.form`
   @media print {
@@ -74,9 +76,10 @@ const ReportFilters = ({
       <div className="bg-white shadow-sm border-b border-gray-200 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Info sobre período padrão */}
-          <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-sm text-blue-800">
-              ℹ️ <strong>Período padrão:</strong> Últimas 24 horas. Ajuste conforme necessário.
+          <div className="mb-4 bg-brand-50 border border-brand-200 rounded-lg p-3">
+            <p className="text-sm text-brand-800 flex items-center gap-2">
+              <ICONS.info aria-hidden="true" className="flex-shrink-0" />
+              <span><strong>Período padrão:</strong> Últimas 24 horas. Ajuste conforme necessário.</span>
             </p>
           </div>
 
@@ -84,53 +87,57 @@ const ReportFilters = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             {/* Data Inicial */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="filtro-data-inicial" className="block text-sm font-medium text-gray-700 mb-2">
                 Data Inicial
               </label>
               <input
+                id="filtro-data-inicial"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500"
+                className={FIELD_CLASS}
               />
             </div>
 
             {/* Hora Inicial */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="filtro-hora-inicial" className="block text-sm font-medium text-gray-700 mb-2">
                 Hora Inicial
               </label>
               <input
+                id="filtro-hora-inicial"
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500"
+                className={FIELD_CLASS}
               />
             </div>
 
             {/* Data Final */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="filtro-data-final" className="block text-sm font-medium text-gray-700 mb-2">
                 Data Final
               </label>
               <input
+                id="filtro-data-final"
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500"
+                className={FIELD_CLASS}
               />
             </div>
 
             {/* Hora Final */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="filtro-hora-final" className="block text-sm font-medium text-gray-700 mb-2">
                 Hora Final
               </label>
               <input
+                id="filtro-hora-final"
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500"
+                className={FIELD_CLASS}
               />
             </div>
           </div>
@@ -139,12 +146,13 @@ const ReportFilters = ({
           <div className="flex flex-col sm:flex-row gap-3 mb-4">
             <Button
               onClick={handleApplyFilter}
-              colorScheme="red"
+              colorScheme="brand"
               size={{ base: 'md', md: 'md' }}
               isDisabled={!startDate || !endDate}
               className="flex-1 sm:flex-initial"
+              leftIcon={<ICONS.buscar aria-hidden="true" />}
             >
-              🔍 Aplicar Filtro
+              Aplicar Filtro
             </Button>
             <Button
               onClick={handleReset}
@@ -152,8 +160,9 @@ const ReportFilters = ({
               colorScheme="gray"
               size={{ base: 'md', md: 'md' }}
               className="flex-1 sm:flex-initial"
+              leftIcon={<ICONS.reativar aria-hidden="true" />}
             >
-              🔄 Últimas 24h
+              Últimas 24h
             </Button>
           </div>
 
@@ -164,14 +173,15 @@ const ReportFilters = ({
           <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-center justify-between">
             {/* Campo de Pesquisa */}
             <div className="w-full lg:w-96">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="filtro-pesquisa" className="block text-sm font-medium text-gray-700 mb-2">
                 Pesquisar
               </label>
               <input
+                id="filtro-pesquisa"
                 type="text"
                 placeholder="Nome, placa, CPF..."
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500 text-sm"
+                className={FIELD_CLASS}
               />
             </div>
 
@@ -182,16 +192,16 @@ const ReportFilters = ({
               </label>
               <RadioGroup onChange={onFilterChange} value={filterValue}>
                 <Stack direction={{ base: 'column', sm: 'row' }} spacing={4}>
-                  <Radio value="1" colorScheme="red">
+                  <Radio value="1" colorScheme="brand">
                     <span className="text-sm">Todos</span>
                   </Radio>
-                  <Radio value="2" colorScheme="red">
+                  <Radio value="2" colorScheme="brand">
                     <span className="text-sm">Visitantes</span>
                   </Radio>
-                  <Radio value="3" colorScheme="red">
+                  <Radio value="3" colorScheme="brand">
                     <span className="text-sm">Militares</span>
                   </Radio>
-                  <Radio value="4" colorScheme="red">
+                  <Radio value="4" colorScheme="brand">
                     <span className="text-sm">Permissionários</span>
                   </Radio>
                 </Stack>
@@ -206,13 +216,14 @@ const ReportFilters = ({
                 </label>
                 <Button
                   onClick={onExport}
-                  colorScheme="green"
+                  colorScheme="brand"
                   size={{ base: 'md', md: 'md' }}
                   isLoading={isExporting}
                   loadingText="Exportando..."
                   className="w-full lg:w-auto"
+                  leftIcon={<ICONS.exportar aria-hidden="true" />}
                 >
-                  📊 Exportar Excel
+                  Exportar Excel
                 </Button>
               </div>
             )}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import DestinationManager from './DestinationManager';
-import { FaCog, FaInfoCircle, FaExclamationTriangle, FaArrowLeft } from 'react-icons/fa';
+import { ICONS } from '../icons';
 import { useAuth } from '../../context/AuthContext';
 
 const Settings = () => {
@@ -15,7 +15,7 @@ const Settings = () => {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="text-center">
-          <FaCog className="animate-spin h-12 w-12 text-blue-600 mx-auto mb-4" />
+          <ICONS.configuracoes aria-hidden="true" className="animate-spin h-12 w-12 text-brand-500 mx-auto mb-4" />
           <p className="text-gray-600">Carregando configurações...</p>
         </div>
       </div>
@@ -27,19 +27,20 @@ const Settings = () => {
       <div className="min-h-screen bg-gray-100 py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="mb-4 flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+            className="mb-4 flex items-center min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors"
           >
-            <FaArrowLeft className="mr-2" />
+            <ICONS.voltar aria-hidden="true" className="mr-2" />
             <span className="font-medium">Voltar</span>
           </button>
 
-          <div className="bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-lg shadow">
+          <div className="bg-warning-50 border-l-4 border-warning-500 p-6 rounded-lg shadow">
             <div className="flex">
-              <FaExclamationTriangle className="h-6 w-6 text-yellow-400 mr-3" />
+              <ICONS.aviso aria-hidden="true" className="h-6 w-6 text-warning-500 mr-3 flex-shrink-0" />
               <div>
-                <h3 className="text-lg font-medium text-yellow-800">Acesso Negado</h3>
-                <p className="mt-2 text-sm text-yellow-700">
+                <h3 className="text-lg font-medium text-warning-900">Acesso Negado</h3>
+                <p className="mt-2 text-sm text-warning-800">
                   Apenas usuários com perfil <strong>S2</strong> podem alterar as configurações.
                 </p>
               </div>
@@ -54,16 +55,17 @@ const Settings = () => {
     <div className="min-h-screen bg-gray-100 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <button
+          type="button"
           onClick={() => navigate(-1)}
-          className="mb-4 flex items-center text-gray-600 hover:text-gray-900 transition-colors group"
+          className="mb-4 flex items-center min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors group"
         >
-          <FaArrowLeft className="mr-2 group-hover:-translate-x-1 transition-transform" />
+          <ICONS.voltar aria-hidden="true" className="mr-2 group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium">Voltar</span>
         </button>
 
         <div className="bg-white shadow rounded-lg p-6 mb-6">
           <div className="flex items-center">
-            <FaCog className="h-8 w-8 text-blue-600 mr-3" />
+            <ICONS.configuracoes aria-hidden="true" className="h-8 w-8 text-brand-500 mr-3" />
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Configurações do Sistema</h1>
               <p className="text-sm text-gray-600 mt-1">Gerencie as seções de destino</p>
@@ -73,12 +75,12 @@ const Settings = () => {
 
         <DestinationManager />
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+        <div className="bg-brand-50 border border-brand-200 rounded-lg p-4 mb-6">
           <div className="flex">
-            <FaInfoCircle className="h-5 w-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-blue-800">
-              <p className="font-medium mb-1">Logo, imagem de fundo, título e cores</p>
-              <p className="text-blue-700">
+            <ICONS.info aria-hidden="true" className="h-5 w-5 text-brand-500 mr-3 mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-brand-800">
+              <p className="font-medium mb-1">Logo, imagem de fundo e título</p>
+              <p className="text-brand-800">
                 A identidade visual é definida na instalação do sistema (pasta <code>branding</code> e
                 arquivo <code>.env</code> do servidor), e não mais por esta tela. Para alterar, peça ao
                 responsável pelo servidor.

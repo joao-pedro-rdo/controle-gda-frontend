@@ -3,6 +3,8 @@ import { format } from "date-fns";
 import { Badge, Button, Input, Table, Tbody, Td, Th, Thead, Tr, useToast } from "@chakra-ui/react";
 import xlsx from "json-as-xlsx";
 import Navbar from "../components/Navbar";
+import PageHeader from "../components/PageHeader";
+import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import { useAuth } from "../context/AuthContext";
 import client from "../services/client";
@@ -98,14 +100,11 @@ const VehicleReport = () => {
     return (
         <div className="min-h-screen bg-gray-50">
             <Navbar />
-            <div className="bg-white shadow print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Relatório de Veículos</h1>
-                    <p className="mt-2 text-sm text-gray-600">
-                        Leituras do adesivo de militares e permissionários. Carro de visitante fica no relatório de entrada e saída.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                icon="veiculo"
+                title="Relatório de Veículos"
+                subtitle="Leituras do adesivo de militares e permissionários. Carro de visitante fica no relatório de entrada e saída."
+            />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
                 <div className="flex flex-col md:flex-row md:items-end gap-3 print:hidden">
@@ -118,20 +117,24 @@ const VehicleReport = () => {
                         <Input type="date" value={end} onChange={(e) => setEnd(e.target.value)} bg="white" />
                     </label>
                     <Input placeholder="Buscar por placa, dono ou modelo" value={search} onChange={(e) => setSearch(e.target.value)} bg="white" />
-                    <Button onClick={() => window.print()} variant="outline" flexShrink={0}>
+                    <Button onClick={() => window.print()} variant="outline" colorScheme="brand" flexShrink={0} leftIcon={<ICONS.imprimir aria-hidden="true" />}>
                         Imprimir
                     </Button>
-                    <Button onClick={exportExcel} colorScheme="green" isDisabled={shown.length === 0} flexShrink={0}>
+                    <Button onClick={exportExcel} colorScheme="brand" isDisabled={shown.length === 0} flexShrink={0} leftIcon={<ICONS.exportar aria-hidden="true" />}>
                         Exportar Excel
                     </Button>
                 </div>
 
                 {loading && <p className="text-gray-600 py-8 text-center">Carregando...</p>}
-                {error && <p className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-800">{error}</p>}
+                {error && (
+                    <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-700 flex items-center gap-2">
+                        <ICONS.aviso aria-hidden="true" /> {error}
+                    </p>
+                )}
                 {!loading && !error && (
-                    <div className="bg-white rounded-lg shadow overflow-x-auto">
+                    <div className="bg-white rounded-lg shadow overflow-x-auto print:overflow-visible">
                         <p className="p-4 text-sm text-gray-600">{shown.length} registros</p>
-                        <Table size="sm">
+                        <Table size="sm" className="tabela-cartoes">
                             <Thead>
                                 <Tr>
                                     <Th>Data / Hora</Th>
@@ -146,22 +149,25 @@ const VehicleReport = () => {
                             <Tbody>
                                 {shown.map((r) => (
                                     <Tr key={r.id} opacity={r.cancelledAt ? 0.5 : 1}>
-                                        <Td whiteSpace="nowrap">{format(new Date(r.time), "dd/MM/yyyy HH:mm:ss")}</Td>
-                                        <Td>
-                                            <Badge colorScheme={r.type === "Saída" ? "red" : "green"}>{r.type}</Badge>
+                                        <Td data-label="Data / Hora" whiteSpace="nowrap">{format(new Date(r.time), "dd/MM/yyyy HH:mm:ss")}</Td>
+                                        <Td data-label="Tipo">
+                                            <Badge colorScheme={r.type === "Saída" ? "danger" : "success"} display="inline-flex" alignItems="center" gap={1}>
+                                                {r.type === "Saída" ? <ICONS.saida aria-hidden="true" /> : <ICONS.entrada aria-hidden="true" />}
+                                                {r.type}
+                                            </Badge>
                                         </Td>
-                                        <Td fontWeight="bold">{r.licensePlate}</Td>
-                                        <Td>
+                                        <Td data-label="Placa" fontWeight="bold">{r.licensePlate}</Td>
+                                        <Td data-label="Veículo">
                                             {r.carModel} - {r.color}
                                         </Td>
-                                        <Td>
+                                        <Td data-label="Dono">
                                             {r.ownerName} {r.ownerType && <Badge>{OWNER_LABELS[r.ownerType] || r.ownerType}</Badge>}
                                         </Td>
-                                        <Td>{r.registeredBy}</Td>
-                                        <Td>
+                                        <Td data-label="Registrado por">{r.registeredBy}</Td>
+                                        <Td data-label="Observação">
                                             {recordNote(r)}
                                             {auth.user.role === "S2" && !r.cancelledAt && (
-                                                <Button size="xs" variant="outline" ml={2} className="print:hidden" onClick={() => cancel(r)}>
+                                                <Button size="xs" variant="outline" ml={2} minH={{ base: "44px", md: "auto" }} className="print:hidden" onClick={() => cancel(r)}>
                                                     Desfazer
                                                 </Button>
                                             )}

@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar";
 import Unauthorized from "../components/Unauthorized";
 import { useAuth } from "../context/AuthContext";
 import client from "../services/client";
+import PageHeader from "../components/PageHeader";
+import { ICONS } from "../components/icons";
 
 const Users = () => {
   const auth = useAuth();
@@ -51,10 +53,11 @@ const Users = () => {
   return (
     <section className="flex flex-col gap-4">
       <Navbar />
+      <PageHeader icon="usuarios" title="Usuários" subtitle="Cadastre e remova usuários do sistema" />
 
       <article className={`${isMd ? "w-[70%]  max-w-4xl" : "w-[80%]"} flex h-auto self-center rounded-xl justify-center border-2 shadow-md`}>
         <Box w="100%" p={3}>
-          <div className="bg-blue-100 text-blue-900 font-semibold px-4 py-2 rounded-md mb-4">
+          <div className="bg-brand-100 text-brand-800 font-semibold px-4 py-2 rounded-md mb-4">
             Cadastrar Usuário
           </div>
           <form onSubmit={handleSubmit} className="w-[100%]">
@@ -77,7 +80,7 @@ const Users = () => {
                 </Select>
               </label>
 
-              <Button colorScheme="red" type="submit" className="self-center">
+              <Button colorScheme="brand" type="submit" className="self-center" minH={{ base: "44px", md: "40px" }} leftIcon={<ICONS.novo aria-hidden="true" />}>
                 Cadastrar
               </Button>
             </Box>
@@ -100,9 +103,11 @@ const Users = () => {
                 </Text>
                 {auth.user.login !== user.login ? (
                   <Button
-                    minW={'80px'}
+                    minW="80px"
+                    minH={{ base: "44px", md: "40px" }}
                     onClick={() => handleDelete(user.id)}
-                    colorScheme={"red"}
+                    colorScheme="danger"
+                    leftIcon={<ICONS.excluir aria-hidden="true" />}
                   >
                     Excluir
                   </Button>

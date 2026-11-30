@@ -77,7 +77,7 @@ const ReportTable = ({ data, dateRange, onCancel }) => {
             <p className="text-sm text-gray-600">
               Total de registros encontrados:
             </p>
-            <p className="text-2xl font-bold text-red-600">{data.length}</p>
+            <p className="text-2xl font-bold text-brand-500">{data.length}</p>
           </div>
           {dateRange && (
             <div className="text-right">
@@ -92,8 +92,9 @@ const ReportTable = ({ data, dateRange, onCancel }) => {
       </div>
 
       {/* Tabela - Desktop */}
-      <div className="hidden md:block overflow-x-auto bg-white rounded-lg shadow">
-        <table className="min-w-full divide-y divide-gray-200">
+      {/* Rola dentro do próprio quadro só na tela; na impressão não corta nem rola. */}
+      <div className="hidden md:block overflow-x-auto print:overflow-visible bg-white rounded-lg shadow">
+        <table className="min-w-[56rem] print:min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
