@@ -7,7 +7,7 @@ const sub = (u, l) => navMenu(u).find((m) => m.label === l).items.map((i) => i.t
 test("itens do menu por perfil", () => {
     expect(labels({ role: "S2" })).toEqual(["Home", "Usuários", "Militares", "Veículos", "Permissionários", "Agendamentos", "Relatórios", "Segurança", "Configurações"]);
     expect(labels({ role: "Guarda" })).toEqual(["Home", "Agendamentos", "Segurança", "Controle"]);
-    expect(labels({ role: "SFPC" })).toEqual(["Home", "Permissionários", "Agendamentos", "Mudar Senha"]);
+    expect(labels({ role: "SFPC" })).toEqual(["Home", "Agendamentos", "Mudar Senha"]);
     expect(labels({ role: "Scmt" })).toEqual(["Home", "Relatórios", "Mudar Senha"]);
     expect(labels({ role: "Outro" })).toEqual(["Home", "Mudar Senha"]);
 });
@@ -15,7 +15,6 @@ test("itens do menu por perfil", () => {
 test("subitens por perfil", () => {
     expect(sub({ role: "Guarda" }, "Agendamentos")).toEqual(["/agendamentos"]);
     expect(sub({ role: "S2" }, "Agendamentos")).toEqual(["/agendar-visitante", "/agendamentos", "/agendamentos/gerenciar"]);
-    expect(sub({ role: "SFPC" }, "Permissionários")).toEqual(["/lista-permissionarios"]);
 });
 
 test("todo ícone do menu existe em ICONS", () => {

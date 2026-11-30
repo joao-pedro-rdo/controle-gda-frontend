@@ -31,11 +31,15 @@ export const navMenu = (user) => {
         });
     }
 
-    if (is("S2", "SFPC")) {
-        const items = [];
-        if (is("S2")) items.push({ label: "Cadastrar Permissionário", icon: "novo", to: "/permissionarios" });
-        items.push({ label: "Listar Permissionários", icon: "buscar", to: "/lista-permissionarios" });
-        menu.push({ label: "Permissionários", icon: "permissionario", items });
+    if (is("S2")) {
+        menu.push({
+            label: "Permissionários",
+            icon: "permissionario",
+            items: [
+                { label: "Cadastrar Permissionário", icon: "novo", to: "/permissionarios" },
+                { label: "Listar Permissionários", icon: "buscar", to: "/lista-permissionarios" },
+            ],
+        });
     }
 
     if (is("Guarda", "SFPC", "S2")) {

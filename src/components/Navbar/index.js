@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Drawer,
@@ -25,6 +25,11 @@ const Navbar = () => {
   const [insideKind, setInsideKind] = useState(null);
   const [isMobile] = useMediaQuery("(max-width: 800px)");
   const { isOpen, onOpen, onClose } = useDisclosure();
+
+  // Se a janela crescer com a gaveta aberta, ela fecha.
+  useEffect(() => {
+    if (!isMobile) onClose();
+  }, [isMobile, onClose]);
 
   const { user } = auth;
   const handleLogout = () => {
