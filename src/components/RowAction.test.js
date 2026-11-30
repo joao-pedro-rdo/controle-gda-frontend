@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import RowAction from "./RowAction";
 
 jest.mock("@chakra-ui/react", () => ({
-    Button: ({ children, onClick, isDisabled, colorScheme, variant, size, hasArrow, as, ...rest }) => (
-        <button onClick={onClick} disabled={isDisabled} {...rest}>{children}</button>
+    Button: ({ children, onClick, isDisabled, colorScheme, variant, size, hasArrow, as: As = "button", ...rest }) => (
+        <As onClick={onClick} disabled={isDisabled} {...rest}>{children}</As>
     ),
     Tooltip: ({ children }) => <>{children}</>,
 }));
@@ -40,4 +40,12 @@ test("desabilitado não quebra nem dispara", () => {
     expect(button.disabled).toBe(true);
     act(() => button.click());
     expect(onClick).not.toHaveBeenCalled();
+});
+
+test("as e to passam para o botão", () => {
+    const Ancora = ({ to, children, ...rest }) => <a href={to} {...rest}>{children}</a>;
+    act(() => root.render(<RowAction icon="abrir" label="Abrir" as={Ancora} to="/x" />));
+    const a = container.querySelector("a");
+    expect(a.getAttribute("href")).toBe("/x");
+    expect(a.getAttribute("aria-label")).toBe("Abrir");
 });

@@ -23,30 +23,31 @@ body {
     width: 100%;
   }
   .tabela-cartoes tr {
-    border: 1px solid #d4d4d4;
+    border: 1px solid theme('colors.cardBorder');
     border-radius: 8px;
     margin-bottom: 12px;
     padding: 4px 0;
     background: #fff;
   }
   .tabela-cartoes td {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
     border: 0;
     padding: 8px 12px;
     white-space: normal;
     overflow-wrap: anywhere;
-    text-align: right;
+    text-align: left;
+  }
+  .tabela-cartoes td[data-label] {
+    position: relative;
+    padding-left: 42%;
+    min-height: 44px;
   }
   .tabela-cartoes td[data-label]::before {
     content: attr(data-label);
-    flex: 0 0 38%;
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    width: 38%;
     font-weight: 600;
-    text-align: left;
-  }
-  .tabela-cartoes td:not([data-label]) {
-    display: block;
-    text-align: left;
+    white-space: normal;
   }
 }
