@@ -1,4 +1,4 @@
-import { Badge, Button } from "@chakra-ui/react";
+import { Button } from "@chakra-ui/react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useAuth } from "../../../context/AuthContext";
@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import VisitorInfo from "./VisitorInfo";
 import { formatCpf } from "../../../utils/validation";
 import { ICONS } from "../../icons";
+import StatusBadge from "../../StatusBadge";
 
 const ScheduledVisitorCard = ({ visitor }) => {
     const auth = useAuth();
@@ -21,10 +22,9 @@ const ScheduledVisitorCard = ({ visitor }) => {
         <div className="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
             <div className="p-4 bg-brand-500">
                 <h3 className="text-xl font-bold text-white truncate">{visitor.name}</h3>
-                <Badge colorScheme="brand" variant="subtle" fontSize="0.8em" display="inline-flex" alignItems="center" gap={1}>
-                    <ICONS.agendamento aria-hidden="true" />
+                <StatusBadge icon="agendamento" colorScheme="brand" variant="subtle" fontSize="0.8em">
                     AGENDADO
-                </Badge>
+                </StatusBadge>
             </div>
             <div className="p-4 space-y-2">
                 <VisitorInfo icon="documento" label="CPF" value={formatCpf(visitor.idNumber)} />

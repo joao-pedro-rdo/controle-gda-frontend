@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
     Button,
     Input,
+    InputGroup,
+    InputLeftElement,
     Modal,
     ModalBody,
     ModalCloseButton,
@@ -10,6 +12,7 @@ import {
     ModalOverlay,
 } from "@chakra-ui/react";
 import client from "../../services/client";
+import { ICONS } from "../icons";
 import VisitorImage from "../VisitorImage";
 import { apiErrorMessage, digitsOnly, formatCpf } from "../../utils/validation";
 
@@ -37,6 +40,7 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
     const [error, setError] = useState(null);
     const [search, setSearch] = useState("");
     const config = CONFIG[kind];
+    const ModeIcon = mode === "Saída" ? ICONS.saida : ICONS.entrada;
 
     useEffect(() => {
         if (!kind) return undefined;
@@ -77,17 +81,27 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
                 </ModalHeader>
                 <ModalCloseButton />
                 <ModalBody pb={6}>
-                    <Input
-                        autoFocus
-                        placeholder="Buscar por nome ou CPF"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        mb={4}
-                    />
+                    <InputGroup mb={4}>
+                        <InputLeftElement pointerEvents="none">
+                            <ICONS.buscar aria-hidden="true" className="text-brand-500" />
+                        </InputLeftElement>
+                        <Input
+                            autoFocus
+                            placeholder="Buscar por nome ou CPF"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                        />
+                    </InputGroup>
                     {loading && <p className="text-center py-6 text-gray-600">Carregando...</p>}
-                    {error && <p className="text-center py-6 text-danger-600">{error}</p>}
+                    {error && (
+                        <p className="text-center py-6 text-danger-600 flex items-center justify-center gap-2">
+                            <ICONS.aviso aria-hidden="true" className="shrink-0" /> {error}
+                        </p>
+                    )}
                     {!loading && !error && filtered.length === 0 && (
-                        <p className="text-center py-6 text-gray-600">Nenhum cadastro ativo encontrado</p>
+                        <p className="text-center py-6 text-gray-600 flex items-center justify-center gap-2">
+                            <ICONS.vazio aria-hidden="true" className="shrink-0" /> Nenhum cadastro ativo encontrado
+                        </p>
                     )}
                     <ul className="space-y-2">
                         {filtered.slice(0, MAX_SHOWN).map((p) => (
@@ -98,7 +112,13 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
                                     <p className="text-sm text-gray-600 truncate">{config.detail(p)}</p>
                                     <p className="text-xs text-gray-500">CPF: {p.CPF ? formatCpf(p.CPF) : "pendente"}</p>
                                 </div>
-                                <Button size="sm" colorScheme={mode === "Saída" ? "danger" : "success"} onClick={() => onSelect(p)}>
+                                <Button
+                                    size="sm"
+                                    flexShrink={0}
+                                    colorScheme={mode === "Saída" ? "danger" : "success"}
+                                    leftIcon={<ModeIcon aria-hidden="true" />}
+                                    onClick={() => onSelect(p)}
+                                >
                                     {mode}
                                 </Button>
                             </li>

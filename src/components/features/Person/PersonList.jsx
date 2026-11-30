@@ -7,7 +7,6 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogOverlay,
-    Badge,
     Button,
     Input,
     InputGroup,
@@ -25,6 +24,7 @@ import client from "../../../services/client";
 import CsvImport from "../../CsvImport";
 import VisitorImage from "../../VisitorImage";
 import RowAction from "../../RowAction";
+import StatusBadge from "../../StatusBadge";
 import { ICONS } from "../../icons";
 import { PERSON_KINDS } from "./personKinds";
 import { downloadQr } from "../../../utils/qr";
@@ -95,7 +95,7 @@ const PersonList = ({ kind }) => {
     return (
         <div className="space-y-4">
             <div className="flex flex-col md:flex-row gap-3">
-                <Select value={filter} onChange={(e) => setFilter(e.target.value)} maxW={{ md: "220px" }} bg="white">
+                <Select aria-label={`Filtrar ${config.many.toLowerCase()}`} value={filter} onChange={(e) => setFilter(e.target.value)} maxW={{ md: "220px" }} bg="white">
                     <option value="active">Ativos</option>
                     <option value="pending">Com pendência</option>
                     <option value="inactive">Inativos</option>
@@ -146,16 +146,16 @@ const PersonList = ({ kind }) => {
                                     <Td data-label={config.one}>
                                         <div className="font-semibold">{config.label(p)}</div>
                                         {kind === "militar" && <div className="text-xs text-gray-500">{p.completeName}</div>}
-                                        {!p.active && <Badge colorScheme="warning">Inativo</Badge>}{" "}
-                                        {p.pg === null && <Badge colorScheme="warning">P/G pendente</Badge>}
+                                        {!p.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}{" "}
+                                        {p.pg === null && <StatusBadge icon="aviso" colorScheme="warning">P/G pendente</StatusBadge>}
                                     </Td>
                                     <Td data-label="CPF" whiteSpace="nowrap">
-                                        {p.CPF ? formatCpf(p.CPF) : <Badge colorScheme="warning">CPF pendente</Badge>}
+                                        {p.CPF ? formatCpf(p.CPF) : <StatusBadge icon="aviso" colorScheme="warning">CPF pendente</StatusBadge>}
                                     </Td>
                                     <Td data-label={kind === "militar" ? "Esqd / Seção" : "Local"}>{kind === "militar" ? [p.company, p.section].filter(Boolean).join(" / ") : p.local}</Td>
                                     <Td data-label="Veículos">
                                         {p.vehicles.map((v) => v.licensePlate).join(", ") || "-"}{" "}
-                                        {p.vehicles.length > 0 && !p.driverLicense && <Badge colorScheme="warning">CNH pendente</Badge>}
+                                        {p.vehicles.length > 0 && !p.driverLicense && <StatusBadge icon="aviso" colorScheme="warning">CNH pendente</StatusBadge>}
                                     </Td>
                                     <Td textAlign="right" whiteSpace="nowrap">
                                         <RowAction

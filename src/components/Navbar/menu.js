@@ -44,7 +44,7 @@ export const navMenu = (user) => {
 
     if (is("Guarda", "SFPC", "S2")) {
         const items = [];
-        if (is("S2", "SFPC")) items.push({ label: "Agendar Visitante", icon: "visitante", to: "/agendar-visitante" });
+        if (is("S2", "SFPC")) items.push({ label: "Agendar Visitante", icon: "agendamento", to: "/agendar-visitante" });
         items.push({ label: "Agendamentos do Dia", icon: "data", to: "/agendamentos" });
         if (is("S2")) items.push({ label: "Gerenciar Agendamentos", icon: "agendamento", to: "/agendamentos/gerenciar" });
         menu.push({ label: "Agendamentos", icon: "agendamento", items });
@@ -65,7 +65,7 @@ export const navMenu = (user) => {
         menu.push({
             label: "Segurança",
             icon: "seguranca",
-            items: [{ label: "Pessoas Não Autorizadas", icon: "seguranca", to: "/pessoas-nao-autorizadas" }],
+            items: [{ label: "Pessoas Não Autorizadas", icon: "bloqueado", to: "/pessoas-nao-autorizadas" }],
         });
     }
 

@@ -95,7 +95,13 @@ const VehicleForm = () => {
         }
     };
 
-    if (loadError) return <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-800">{loadError}</p>;
+    if (loadError) {
+        return (
+            <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-800 flex items-center gap-2">
+                <ICONS.aviso aria-hidden="true" className="shrink-0" /> {loadError}
+            </p>
+        );
+    }
     if (id && !vehicle) return <p className="text-gray-600">Carregando...</p>;
 
     const value = vehicle || {};
@@ -103,7 +109,8 @@ const VehicleForm = () => {
     return (
         <div className="space-y-6">
             {vehicle && !vehicle.active && (
-                <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4">
+                <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4 flex items-center gap-2">
+                    <ICONS.aviso aria-hidden="true" className="shrink-0" />
                     Veículo inativo: o QR não registra entrada.
                 </p>
             )}
@@ -172,7 +179,8 @@ const VehicleForm = () => {
                                     {!vehicle.owner.active && " - inativo"}
                                 </>
                             ) : (
-                                <span className="text-danger-700 font-semibold">
+                                <span className="text-danger-700 font-semibold inline-flex items-center gap-2">
+                                    <ICONS.semDono aria-hidden="true" className="shrink-0" />
                                     Sem dono vinculado: não registra no leitor
                                 </span>
                             )}

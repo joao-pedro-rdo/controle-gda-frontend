@@ -25,8 +25,9 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
         <button
           type="button"
           onClick={() => onCancel(entry)}
-          className="ml-2 inline-flex items-center min-h-[44px] md:min-h-0 underline text-danger-700 print:hidden"
+          className="ml-2 inline-flex items-center gap-1 min-h-[44px] md:min-h-0 underline text-danger-700 print:hidden"
         >
+          <ICONS.desfazer aria-hidden="true" />
           Desfazer
         </button>
       )}

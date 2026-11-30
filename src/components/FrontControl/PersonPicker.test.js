@@ -10,6 +10,8 @@ jest.mock("@chakra-ui/react", () => {
     return {
         Button: ({ children, onClick }) => <button onClick={onClick}>{children}</button>,
         Input: ({ value, onChange }) => <input value={value} onChange={onChange} />,
+        InputGroup: Div,
+        InputLeftElement: Div,
         Modal: Div,
         ModalBody: Div,
         ModalCloseButton: () => null,

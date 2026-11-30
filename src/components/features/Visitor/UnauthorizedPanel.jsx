@@ -3,7 +3,6 @@ import { useAuth } from '../../../context/AuthContext';
 import client from '../../../services/client';
 import {
     Box,
-    Badge,
     Input,
     InputGroup,
     InputLeftElement,
@@ -15,6 +14,7 @@ import {
     Image
 } from "@chakra-ui/react";
 import { ICONS } from "../../icons";
+import StatusBadge from "../../StatusBadge";
 
 const UnauthorizedPanel = () => {
     const auth = useAuth();
@@ -66,20 +66,21 @@ const UnauthorizedPanel = () => {
     return (
         <div className="w-full max-h-64 md:w-72 lg:w-80 md:max-h-screen shrink-0 md:sticky md:top-0 md:self-start bg-gray-100 border-b-2 md:border-b-0 md:border-r-2 border-gray-300 p-4 overflow-y-auto">
             <div className="space-y-3">
-                <Badge
-                    fontSize="1rem"
+                <StatusBadge
+                    icon="bloqueado"
                     colorScheme="danger"
+                    display="flex"
+                    justifyContent="center"
+                    gap="8px"
+                    fontSize="1rem"
                     p={2}
-                    textAlign="center"
                     borderRadius="md"
-                    className="w-full"
                 >
-                    <Icon as={ICONS.bloqueado} aria-hidden="true" mr={2} />
                     NÃO AUTORIZADOS
-                </Badge>
+                </StatusBadge>
 
                 <InputGroup size="sm">
-                    <InputLeftElement>
+                    <InputLeftElement pointerEvents="none">
                         <Icon as={ICONS.buscar} aria-hidden="true" color="gray.600" />
                     </InputLeftElement>
                     <Input
@@ -88,7 +89,6 @@ const UnauthorizedPanel = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         bg="white"
-                        borderColor="gray.500"
                         color="gray.900"
                     />
                 </InputGroup>

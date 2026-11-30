@@ -74,12 +74,16 @@ const ScanResult = ({ item, onRegisterOwner, onUndo, canUndoItem }) => {
             {registered && (
                 <div className="flex flex-wrap justify-center gap-3 mt-5">
                     {offerOwner && (
-                        <Button colorScheme={isExit ? "danger" : "success"} onClick={() => onRegisterOwner(item)}>
+                        <Button
+                            colorScheme={isExit ? "danger" : "success"}
+                            leftIcon={isExit ? <ICONS.saida aria-hidden="true" /> : <ICONS.entrada aria-hidden="true" />}
+                            onClick={() => onRegisterOwner(item)}
+                        >
                             Registrar também {isExit ? "a saída" : "a entrada"} do dono
                         </Button>
                     )}
                     {canUndoItem && (
-                        <Button variant="outline" colorScheme="gray" bg="white" onClick={() => onUndo(item)}>
+                        <Button variant="outline" colorScheme="gray" bg="white" leftIcon={<ICONS.desfazer aria-hidden="true" />} onClick={() => onUndo(item)}>
                             Desfazer
                         </Button>
                     )}

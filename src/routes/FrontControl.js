@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Badge, Button, useToast } from "@chakra-ui/react";
+import { Button, useToast } from "@chakra-ui/react";
 import Navbar from "../components/Navbar";
 import Unauthorized from "../components/Unauthorized";
 import QRCodeInput from "../components/QRCodeInput";
@@ -9,6 +9,7 @@ import PersonPicker from "../components/FrontControl/PersonPicker";
 import RecentScans from "../components/FrontControl/RecentScans";
 import ScanResult from "../components/FrontControl/ScanResult";
 import ScannerModeToggle from "../components/FrontControl/ScannerModeToggle";
+import StatusBadge from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
 import { useAccessScanner } from "../hooks/useAccessScanner";
 import { canUndo } from "../utils/access";
@@ -123,17 +124,15 @@ const FrontControl = () => {
                 className="fixed -top-[9999px]"
                 onInput={handleReaderInput}
               />
-              <Badge
+              <StatusBadge
+                icon={ready ? "ok" : "aviso"}
                 colorScheme={ready ? "success" : "danger"}
                 fontSize="1rem"
-                display="inline-flex"
-                alignItems="center"
                 gap="8px"
                 className="px-4 py-2"
               >
-                {ready ? <ICONS.ok aria-hidden="true" /> : <ICONS.aviso aria-hidden="true" />}
                 {ready ? "Leitor pronto" : "Leitor sem foco: clique na tela"}
-              </Badge>
+              </StatusBadge>
             </>
           )}
 

@@ -129,10 +129,9 @@ export const PessoasNaoAutorizadas = () => {
                 )}
 
                 {error && (
-                    <Alert status="error" rounded="md">
-                        <AlertIcon />
-                        {error}
-                    </Alert>
+                    <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-700 flex items-center gap-2">
+                        <ICONS.aviso aria-hidden="true" className="shrink-0" /> {error}
+                    </p>
                 )}
 
                 {!loading && !error && people.length === 0 && (

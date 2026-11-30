@@ -47,7 +47,9 @@ function downloadTemplate(entity) {
 const IssueList = ({ title, issues, color }) =>
     issues.length > 0 && (
         <div className={`rounded-lg p-3 mt-3 text-sm ${color}`}>
-            <p className="font-semibold">{title}</p>
+            <p className="font-semibold flex items-center gap-2">
+                <ICONS.aviso aria-hidden="true" className="shrink-0" /> {title}
+            </p>
             <ul className="mt-1 max-h-56 overflow-y-auto">
                 {issues.map((issue, index) => (
                     <li key={index}>

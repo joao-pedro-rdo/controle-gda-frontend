@@ -86,7 +86,9 @@ const ScheduleVisitorForm = ({ toEdit = null, onSaved, onCancel }) => {
         <form onSubmit={handleSubmit} noValidate className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
             {!isEdit && (
                 <div className="mb-4 bg-brand-50 border-l-4 border-brand-500 text-brand-800 p-4" role="alert">
-                    <p className="font-bold">Atenção</p>
+                    <p className="font-bold flex items-center gap-2">
+                        <ICONS.info aria-hidden="true" className="shrink-0" /> Atenção
+                    </p>
                     <p>A foto do visitante será capturada pela guarda no momento da entrada.</p>
                 </div>
             )}

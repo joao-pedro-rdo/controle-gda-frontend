@@ -25,6 +25,7 @@ import CsvImport from "../components/CsvImport";
 import Navbar from "../components/Navbar";
 import PageHeader from "../components/PageHeader";
 import RowAction from "../components/RowAction";
+import StatusBadge from "../components/StatusBadge";
 import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import OwnerPicker from "../components/features/Vehicle/OwnerPicker";
@@ -108,7 +109,7 @@ const ListVehicles = () => {
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
                 <div className="flex flex-col md:flex-row gap-3">
-                    <Select value={filter} onChange={(e) => setFilter(e.target.value)} maxW={{ md: "240px" }} bg="white">
+                    <Select aria-label="Filtrar veículos" value={filter} onChange={(e) => setFilter(e.target.value)} maxW={{ md: "240px" }} bg="white">
                         <option value="active">Ativos</option>
                         <option value="noOwner">Sem dono ({noOwner})</option>
                         <option value="legacy">Cadastro antigo (não migrado)</option>
@@ -154,7 +155,7 @@ const ListVehicles = () => {
                                 {shown.map((v) => (
                                     <Tr key={v.id}>
                                         <Td data-label="Placa" fontWeight="bold">
-                                            {v.licensePlate} {!v.active && <Badge colorScheme="warning">Inativo</Badge>}
+                                            {v.licensePlate} {!v.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}
                                         </Td>
                                         <Td data-label="Veículo">
                                             {v.carModel} - {v.color}
@@ -163,13 +164,11 @@ const ListVehicles = () => {
                                             {v.owner ? (
                                                 <>
                                                     {v.owner.name} <Badge>{OWNER_LABELS[v.owner.type]}</Badge>{" "}
-                                                    {!v.owner.active && <Badge colorScheme="warning">Inativo</Badge>}{" "}
-                                                    {v.owner.cnhPending && <Badge colorScheme="warning">CNH pendente</Badge>}
+                                                    {!v.owner.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}{" "}
+                                                    {v.owner.cnhPending && <StatusBadge icon="aviso" colorScheme="warning">CNH pendente</StatusBadge>}
                                                 </>
                                             ) : (
-                                                <Badge colorScheme="danger" display="inline-flex" alignItems="center" gap={1}>
-                                                    <ICONS.semDono aria-hidden="true" /> Sem dono
-                                                </Badge>
+                                                <StatusBadge icon="semDono" colorScheme="danger">Sem dono</StatusBadge>
                                             )}
                                         </Td>
                                         <Td data-label="CPF" whiteSpace="nowrap">{v.owner?.cpf ? formatCpf(v.owner.cpf) : "-"}</Td>

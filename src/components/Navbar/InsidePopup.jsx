@@ -20,6 +20,8 @@ import {
 } from "@chakra-ui/react";
 import { useAuth } from "../../context/AuthContext";
 import client from "../../services/client";
+import { ICONS } from "../icons";
+import StatusBadge from "../StatusBadge";
 import VisitorImage from "../VisitorImage";
 import { insideFor, isOverdue, OWNER_LABELS } from "../../utils/access";
 import { apiErrorMessage } from "../../utils/validation";
@@ -27,12 +29,14 @@ import { apiErrorMessage } from "../../utils/validation";
 const CONFIG = {
     militares: {
         title: "Militares na OM",
+        icon: "militar",
         url: "/access/inside/militares",
         target: "person",
         text: (row) => `${row.name} ${row.section || ""}`,
     },
     vehicles: {
         title: "Veículos na OM",
+        icon: "veiculo",
         url: "/access/inside/vehicles",
         target: "vehicle",
         text: (row) => `${row.licensePlate} ${row.ownerName || ""} ${row.carModel}`,
@@ -49,6 +53,7 @@ const InsidePopup = ({ kind, onClose }) => {
     const [search, setSearch] = useState("");
     const [confirming, setConfirming] = useState(null);
     const config = CONFIG[kind];
+    const TitleIcon = ICONS[config?.icon];
     const canClose = ["Guarda", "S2"].includes(auth.user.role);
 
     const load = useCallback(async () => {
@@ -98,48 +103,60 @@ const InsidePopup = ({ kind, onClose }) => {
         if (!canClose || row.id === null) return null;
         if (confirming !== row.id) {
             return (
-                <Button size="xs" variant="outline" onClick={() => setConfirming(row.id)}>
+                <Button size="xs" variant="outline" leftIcon={<ICONS.saida aria-hidden="true" />} onClick={() => setConfirming(row.id)}>
                     Dar baixa
                 </Button>
             );
         }
         return (
-            <span className="inline-flex gap-2">
-                <Button size="xs" colorScheme="danger" onClick={() => closeRecord(row)}>
+            <span className="inline-flex flex-wrap gap-2">
+                <Button size="xs" colorScheme="danger" leftIcon={<ICONS.saida aria-hidden="true" />} onClick={() => closeRecord(row)}>
                     Confirmar
                 </Button>
-                <Button size="xs" onClick={() => setConfirming(null)}>
+                <Button size="xs" leftIcon={<ICONS.cancelar aria-hidden="true" />} onClick={() => setConfirming(null)}>
                     Cancelar
                 </Button>
             </span>
         );
     };
 
-    const since = (row) => (
-        <>
-            <div className="whitespace-nowrap">{format(new Date(row.time), "dd/MM/yyyy HH:mm")}</div>
-            <Badge colorScheme={isOverdue(row.time) ? "warning" : "success"}>há {insideFor(row.time)}</Badge>
-        </>
-    );
+    const since = (row) => {
+        const overdue = isOverdue(row.time);
+        return (
+            <>
+                <div className="whitespace-nowrap">{format(new Date(row.time), "dd/MM/yyyy HH:mm")}</div>
+                <StatusBadge icon={overdue ? "aviso" : "horario"} colorScheme={overdue ? "warning" : "success"}>
+                    há {insideFor(row.time)}
+                </StatusBadge>
+            </>
+        );
+    };
 
     return (
         <Modal isOpen={Boolean(kind)} onClose={onClose} size="4xl" scrollBehavior="inside">
             <ModalOverlay />
             <ModalContent>
-                <ModalHeader>
+                <ModalHeader display="flex" alignItems="center" gap={2} pr={12}>
+                    {TitleIcon && <TitleIcon aria-hidden="true" className="shrink-0 text-brand-500" />}
                     {config?.title} <Badge fontSize="md">{rows.length}</Badge>
                 </ModalHeader>
                 <ModalCloseButton />
                 <ModalBody pb={6}>
                     <div className="flex gap-3 mb-4">
                         <Input placeholder="Buscar" value={search} onChange={(event) => setSearch(event.target.value)} />
-                        <Button onClick={load} isLoading={loading}>
+                        <Button flexShrink={0} leftIcon={<ICONS.trocarCamera aria-hidden="true" />} onClick={load} isLoading={loading}>
                             Atualizar
                         </Button>
                     </div>
-                    {error && <p className="text-danger-600 py-4 text-center">{error}</p>}
+                    {error && (
+                        <p className="text-danger-600 py-4 text-center flex items-center justify-center gap-2">
+                            <ICONS.aviso aria-hidden="true" className="shrink-0" /> {error}
+                        </p>
+                    )}
                     {!loading && !error && shown.length === 0 && (
-                        <p className="text-gray-600 py-4 text-center">Nenhum registro dentro da OM</p>
+                        <p className="text-gray-600 py-4 text-center flex items-center justify-center gap-2">
+                            <ICONS.vazio aria-hidden="true" className="shrink-0" /> Nenhum registro dentro da OM
+                        </p>
                     )}
                     {shown.length > 0 && (
                         <div className="overflow-x-auto">

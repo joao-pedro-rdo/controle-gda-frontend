@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import client from "../services/client";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
+import StatusBadge from "../components/StatusBadge";
 import VisitorImage from "../components/VisitorImage";
 import { ICONS } from "../components/icons";
 import { isInside } from "../utils/inside";
@@ -13,7 +14,7 @@ import { isInside } from "../utils/inside";
 const Field = ({ icon, label, children }) => (
   <div className="mt-1">
     <dt className="inline-flex items-center gap-1 text-gray-700">
-      <Icon as={ICONS[icon]} boxSize="14px" aria-hidden="true" />
+      <Icon as={ICONS[icon]} boxSize="14px" color="brand.500" aria-hidden="true" />
       {label}:
     </dt>{" "}
     <dd className="inline font-bold break-words">{children}</dd>
@@ -119,10 +120,10 @@ const Dashboard = () => {
                       key={el.id}
                       className="flex flex-col rounded-lg border-2 border-cardBorder bg-white p-3"
                     >
-                      <Badge
+                      <StatusBadge
+                        icon="horario"
                         colorScheme="success"
                         display="flex"
-                        alignItems="center"
                         justifyContent="center"
                         gap="2"
                         borderRadius="full"
@@ -130,9 +131,8 @@ const Dashboard = () => {
                         fontSize="0.9rem"
                         textTransform="none"
                       >
-                        <Icon as={ICONS.horario} aria-hidden="true" />
                         {el.type}: {newDate}
-                      </Badge>
+                      </StatusBadge>
 
                       <div className="mt-3 flex gap-3">
                         <div className="shrink-0">
@@ -152,7 +152,7 @@ const Dashboard = () => {
                               <Field icon="veiculo" label="Carro">
                                 {el.carModel} - {el.color}
                               </Field>
-                              <Field icon="documento" label="Placa">
+                              <Field icon="veiculo" label="Placa">
                                 {el.licensePlate}
                               </Field>
                             </>
@@ -175,16 +175,17 @@ const Dashboard = () => {
                       </div>
 
                       {auth && auth.user.role === "Guarda" ? (
-                        <Button
-                          onClick={() => handleExit(el.id)}
-                          colorScheme="danger"
-                          width="100%"
-                          size="md"
-                          mt="3"
-                          leftIcon={<Icon as={ICONS.saida} aria-hidden="true" />}
-                        >
-                          Saída
-                        </Button>
+                        <div className="mt-auto pt-3">
+                          <Button
+                            onClick={() => handleExit(el.id)}
+                            colorScheme="danger"
+                            width="100%"
+                            size="md"
+                            leftIcon={<Icon as={ICONS.saida} aria-hidden="true" />}
+                          >
+                            Saída
+                          </Button>
+                        </div>
                       ) : null}
                     </article>
                   );

@@ -7,7 +7,6 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogOverlay,
-    Badge,
     Button,
     Input,
     InputGroup,
@@ -32,6 +31,7 @@ import { ptBR } from "date-fns/locale";
 import Navbar from "../components/Navbar";
 import PageHeader from "../components/PageHeader";
 import RowAction from "../components/RowAction";
+import StatusBadge from "../components/StatusBadge";
 import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import ScheduleVisitorForm from "../components/features/Visitor/ScheduleVisitorForm";
@@ -128,7 +128,7 @@ const ManageScheduledVisitors = () => {
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
                 <div className="flex flex-col md:flex-row gap-3">
-                    <Select value={scope} onChange={(e) => setScope(e.target.value)} maxW={{ md: "260px" }} bg="white">
+                    <Select aria-label="Filtrar agendamentos" value={scope} onChange={(e) => setScope(e.target.value)} maxW={{ md: "260px" }} bg="white">
                         <option value="upcoming">De hoje em diante</option>
                         <option value="all">Todos (inclui vencidos)</option>
                     </Select>
@@ -182,9 +182,7 @@ const ManageScheduledVisitors = () => {
                                                     {format(when, "dd/MM/yyyy", { locale: ptBR })}
                                                 </div>
                                                 <div className="text-gray-600">{format(when, "HH:mm")}</div>
-                                                {overdue && <Badge colorScheme="warning" display="inline-flex" alignItems="center" gap={1}>
-                                                        <ICONS.aviso aria-hidden="true" /> Vencido
-                                                    </Badge>}
+                                                {overdue && <StatusBadge icon="aviso" colorScheme="warning">Vencido</StatusBadge>}
                                             </Td>
                                             <Td data-label="Visitante">
                                                 <div className="font-medium">{item.name}</div>

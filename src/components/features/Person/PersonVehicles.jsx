@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Badge, Button, Input, useToast } from "@chakra-ui/react";
+import { Button, Input, useToast } from "@chakra-ui/react";
 import client from "../../../services/client";
 import { downloadQr } from "../../../utils/qr";
 import { apiErrorMessage, isValidPlate } from "../../../utils/validation";
 import { OWNER_LABELS } from "../../../utils/access";
 import RowAction from "../../RowAction";
+import StatusBadge from "../../StatusBadge";
 import { ICONS } from "../../icons";
 
 // Veículos de um militar/permissionário, com vínculo de um já cadastrado.
@@ -69,7 +70,11 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                 </Button>
             </div>
 
-            {vehicles.length === 0 && <p className="text-gray-600">Nenhum veículo vinculado.</p>}
+            {vehicles.length === 0 && (
+                <p className="text-gray-600 flex items-center gap-2">
+                    <ICONS.vazio aria-hidden="true" /> Nenhum veículo vinculado.
+                </p>
+            )}
             <ul className="divide-y divide-gray-200">
                 {vehicles.map((vehicle) => (
                     <li key={vehicle.id} className="py-3 flex flex-wrap items-center gap-3">
@@ -77,7 +82,7 @@ const PersonVehicles = ({ kind, person, onChanged }) => {
                         <span className="flex-1">
                             {vehicle.carModel} - {vehicle.color}
                         </span>
-                        {!vehicle.active && <Badge colorScheme="warning">Inativo</Badge>}
+                        {!vehicle.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}
                         <RowAction
                             icon="qr"
                             label="QR Code"

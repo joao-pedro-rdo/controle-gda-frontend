@@ -1,13 +1,6 @@
-import {
-    Box,
-    Badge,
-    Text,
-    VStack,
-    HStack,
-    Image,
-    IconButton,
-} from "@chakra-ui/react";
-import { ICONS } from "../../icons";
+import { Image } from "@chakra-ui/react";
+import RowAction from "../../RowAction";
+import StatusBadge from "../../StatusBadge";
 
 const UnauthorizedPersonCard = ({ person, onEdit, onDelete, canEdit }) => {
     const formatCPF = (cpf) => {
@@ -17,7 +10,7 @@ const UnauthorizedPersonCard = ({ person, onEdit, onDelete, canEdit }) => {
 
     return (
         <div className="bg-white rounded-lg shadow-md border border-danger-200 overflow-hidden">
-            <div className="p-4 flex space-x-4">
+            <div className="p-4 flex flex-wrap gap-4">
                 <div className="flex-shrink-0">
                     {person.imagePath ? (
                         <Image
@@ -37,13 +30,12 @@ const UnauthorizedPersonCard = ({ person, onEdit, onDelete, canEdit }) => {
                     )}
                 </div>
 
-                <div className="flex-1">
+                <div className="flex-1 min-w-[10rem] break-words">
                     <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-lg font-bold">{person.nome}</h3>
-                        <Badge colorScheme="danger" variant="solid" display="inline-flex" alignItems="center" gap={1}>
-                            <ICONS.bloqueado aria-hidden="true" />
+                        <StatusBadge icon="bloqueado" colorScheme="danger" variant="solid">
                             NÃO AUTORIZADA
-                        </Badge>
+                        </StatusBadge>
                     </div>
                     <p className="text-sm text-gray-600">
                         <strong>CPF:</strong> {formatCPF(person.CPF)}
@@ -59,27 +51,9 @@ const UnauthorizedPersonCard = ({ person, onEdit, onDelete, canEdit }) => {
                 </div>
 
                 {canEdit && (
-                    <div className="flex flex-col space-y-2">
-                        <IconButton
-                            icon={<ICONS.editar aria-hidden="true" />}
-                            colorScheme="brand"
-                            variant="outline"
-                            size="sm"
-                            minW={{ base: "44px", md: 8 }}
-                            h={{ base: "44px", md: 8 }}
-                            onClick={() => onEdit(person)}
-                            aria-label="Editar pessoa"
-                        />
-                        <IconButton
-                            icon={<ICONS.excluir aria-hidden="true" />}
-                            colorScheme="danger"
-                            variant="outline"
-                            size="sm"
-                            minW={{ base: "44px", md: 8 }}
-                            h={{ base: "44px", md: 8 }}
-                            onClick={() => onDelete(person)}
-                            aria-label="Excluir pessoa"
-                        />
+                    <div className="flex flex-wrap md:flex-col gap-2">
+                        <RowAction icon="editar" label="Editar pessoa" colorScheme="brand" variant="outline" onClick={() => onEdit(person)} />
+                        <RowAction icon="excluir" label="Excluir pessoa" colorScheme="danger" variant="outline" onClick={() => onDelete(person)} />
                     </div>
                 )}
             </div>

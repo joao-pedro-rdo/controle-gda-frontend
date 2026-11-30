@@ -26,6 +26,14 @@ test("todo ícone do menu existe em ICONS", () => {
     }
 });
 
+test("item e página usam o mesmo ícone", () => {
+    const icons = {};
+    navMenu({ role: "S2" }).forEach((m) => (m.items || []).forEach((i) => (icons[i.to] = i.icon)));
+    expect(icons["/pessoas-nao-autorizadas"]).toBe("bloqueado");
+    expect(icons["/agendar-visitante"]).toBe("agendamento");
+    expect(navMenu({ role: "S2" }).find((m) => m.label === "Segurança").icon).toBe("seguranca");
+});
+
 test("item ativo: Home só na raiz; demais por igualdade ou prefixo com barra", () => {
     const [home, , militares] = navMenu({ role: "S2" });
     expect(isActive(home, "/")).toBe(true);

@@ -4,6 +4,7 @@ import { Badge, Button, Input, Table, Tbody, Td, Th, Thead, Tr, useToast } from 
 import xlsx from "json-as-xlsx";
 import Navbar from "../components/Navbar";
 import PageHeader from "../components/PageHeader";
+import StatusBadge from "../components/StatusBadge";
 import { ICONS } from "../components/icons";
 import Unauthorized from "../components/Unauthorized";
 import { useAuth } from "../context/AuthContext";
@@ -151,10 +152,12 @@ const VehicleReport = () => {
                                     <Tr key={r.id} opacity={r.cancelledAt ? 0.5 : 1}>
                                         <Td data-label="Data / Hora" whiteSpace="nowrap">{format(new Date(r.time), "dd/MM/yyyy HH:mm:ss")}</Td>
                                         <Td data-label="Tipo">
-                                            <Badge colorScheme={r.type === "Saída" ? "danger" : "success"} display="inline-flex" alignItems="center" gap={1}>
-                                                {r.type === "Saída" ? <ICONS.saida aria-hidden="true" /> : <ICONS.entrada aria-hidden="true" />}
+                                            <StatusBadge
+                                                icon={r.type === "Saída" ? "saida" : "entrada"}
+                                                colorScheme={r.type === "Saída" ? "danger" : "success"}
+                                            >
                                                 {r.type}
-                                            </Badge>
+                                            </StatusBadge>
                                         </Td>
                                         <Td data-label="Placa" fontWeight="bold">{r.licensePlate}</Td>
                                         <Td data-label="Veículo">
@@ -168,6 +171,7 @@ const VehicleReport = () => {
                                             {recordNote(r)}
                                             {auth.user.role === "S2" && !r.cancelledAt && (
                                                 <Button size="xs" variant="outline" ml={2} minH={{ base: "44px", md: "auto" }} className="print:hidden" onClick={() => cancel(r)}>
+                                                    <ICONS.desfazer aria-hidden="true" className="mr-2 print:hidden" />
                                                     Desfazer
                                                 </Button>
                                             )}

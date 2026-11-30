@@ -50,7 +50,13 @@ const OwnerPicker = ({ value, onChange }) => {
 
     const selected = value && people.find((p) => p.type === value.type && p.id === value.id);
 
-    if (error) return <p className="text-danger-700">{error}</p>;
+    if (error) {
+        return (
+            <p className="text-danger-700 flex items-center gap-2">
+                <ICONS.aviso aria-hidden="true" className="shrink-0" /> {error}
+            </p>
+        );
+    }
     if (selected) {
         return (
             <div className="flex flex-wrap items-center gap-3 bg-gray-50 rounded-lg p-3">
@@ -77,7 +83,6 @@ const OwnerPicker = ({ value, onChange }) => {
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
                 bg="white"
-                borderColor="gray.500"
                 color="gray.900"
             />
             {search.trim().length >= 2 && (
