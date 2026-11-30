@@ -34,8 +34,6 @@ const PENDING = [
   "components/features/Visitor/ScheduledVisitorCard.jsx",
   "components/features/Visitor/UnauthorizedPanel.jsx",
   "components/features/Visitor/VisitorForm.jsx",
-  "config/branding.ts",
-  "context/AuthContext.js",
   "routes/CarCreate.js",
   "routes/ChangePassword.js",
   "routes/Dashboard.js",

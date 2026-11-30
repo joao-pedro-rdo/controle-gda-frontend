@@ -1,4 +1,4 @@
-// Identidade visual do sistema (título, logo, fundo e cores).
+// Identidade visual do sistema (título, logo e fundo).
 //
 // Os valores vêm de `window.__APP_CONFIG__`, definido em `/config.js`. Em
 // desenvolvimento esse arquivo é o `public/config.js`; no Docker ele é gerado
@@ -7,8 +7,6 @@
 
 export interface Branding {
   title: string;
-  primaryColor: string;
-  secondaryColor: string;
   logo: string;
   background: string;
 }
@@ -20,9 +18,7 @@ declare global {
 }
 
 const DEFAULTS: Branding = {
-  title: "Guarda - 6° RCB",
-  primaryColor: "#dc2626",
-  secondaryColor: "#991b1b",
+  title: "Controle de Acesso",
   logo: "/img/logo.png",
   background: "/img/bg-cover.png",
 };

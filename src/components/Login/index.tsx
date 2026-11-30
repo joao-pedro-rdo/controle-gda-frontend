@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { FormEvent, useState } from "react";
 import { DEFAULT_LOGO, useBranding } from "../../config/branding";
+import { ICONS } from "../icons";
 
 const Login: React.FC = () => {
   const auth = useAuth();
@@ -10,7 +11,7 @@ const Login: React.FC = () => {
   const from: string =
     (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || "/";
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { logo, background, primaryColor, secondaryColor } = useBranding();
+  const { logo, background, title } = useBranding();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -36,19 +37,26 @@ const Login: React.FC = () => {
     }
   };
 
+  // react-icons devolve ReactNode; este tipo evita o conflito com o JSX do TS.
+  type IconComp = React.FC<{ className?: string; "aria-hidden"?: boolean | "true" | "false" }>;
+  const UserIcon = ICONS.usuario as unknown as IconComp;
+  const LockIcon = ICONS.senha as unknown as IconComp;
+  const SignInIcon = ICONS.entrarUsuario as unknown as IconComp;
+  const fieldClass =
+    "w-full min-h-[44px] pl-10 pr-3 py-2 text-base text-gray-900 bg-white border border-gray-500 rounded focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500";
+  const iconClass =
+    "absolute left-3 top-1/2 -translate-y-1/2 text-brand-700 pointer-events-none";
+
   return (
-    <div 
+    <div
       className="min-h-screen flex items-center justify-center bg-cover bg-center relative"
       style={{ backgroundImage: `url(${background})` }}
     >
-      {/* Overlay escuro para melhorar legibilidade */}
+      {/* Camada escura sobre o fundo para manter o cartão legível */}
       <div className="absolute inset-0 bg-black bg-opacity-40"></div>
-      
-      <div 
-        className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 m-4"
-        style={{ borderColor: primaryColor, borderWidth: '2px' }}
-      >
-        <div className="flex flex-col items-center mb-8">
+
+      <div className="relative w-full max-w-[400px] bg-white rounded border border-gray-300 shadow-2xl p-6 sm:p-8 m-4">
+        <div className="flex flex-col items-center mb-6">
           <div className="w-24 h-24 mb-4 flex items-center justify-center">
             <img
               src={logo}
@@ -61,68 +69,52 @@ const Login: React.FC = () => {
               }}
             />
           </div>
-          <h2 className="text-2xl font-bold mb-1" style={{ color: secondaryColor }}>Bem-vindo</h2>
-          <p className="text-sm" style={{ color: primaryColor }}>
+          <h1 className="text-2xl font-bold mb-1 text-center text-brand-700">{title}</h1>
+          <p className="text-sm text-gray-700 text-center">
             Acesse sua conta para continuar
           </p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label
-              htmlFor="user"
-              className="block text-sm font-semibold mb-1"
-              style={{ color: secondaryColor }}
-            >
+            <label htmlFor="user" className="block text-sm font-semibold mb-1 text-gray-900">
               Usuário
             </label>
-            <input
-              type="text"
-              id="user"
-              name="user"
-              required
-              autoComplete="username"
-              className="w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:border-transparent transition"
-              style={{ 
-                borderColor: `${primaryColor}60`,
-                backgroundColor: `${primaryColor}10`
-              }}
-              onFocus={(e) => e.target.style.borderColor = primaryColor}
-              onBlur={(e) => e.target.style.borderColor = `${primaryColor}60`}
-              placeholder="Digite seu usuário"
-            />
+            <div className="relative">
+              <UserIcon className={iconClass} aria-hidden="true" />
+              <input
+                type="text"
+                id="user"
+                name="user"
+                required
+                autoComplete="username"
+                className={fieldClass}
+                placeholder="Digite seu usuário"
+              />
+            </div>
           </div>
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-semibold mb-1"
-              style={{ color: secondaryColor }}
-            >
+            <label htmlFor="password" className="block text-sm font-semibold mb-1 text-gray-900">
               Senha
             </label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              required
-              autoComplete="current-password"
-              className="w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:border-transparent transition"
-              style={{ 
-                borderColor: `${primaryColor}60`,
-                backgroundColor: `${primaryColor}10`
-              }}
-              onFocus={(e) => e.target.style.borderColor = primaryColor}
-              onBlur={(e) => e.target.style.borderColor = `${primaryColor}60`}
-              placeholder="Digite sua senha"
-            />
+            <div className="relative">
+              <LockIcon className={iconClass} aria-hidden="true" />
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autoComplete="current-password"
+                className={fieldClass}
+                placeholder="Digite sua senha"
+              />
+            </div>
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2 mt-2 rounded-lg text-white font-bold shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
-            style={{ background: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})` }}
-            onMouseEnter={(e) => e.currentTarget.style.background = `linear-gradient(to right, ${secondaryColor}, ${primaryColor})`}
-            onMouseLeave={(e) => e.currentTarget.style.background = `linear-gradient(to right, ${primaryColor}, ${secondaryColor})`}
+            className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 text-white font-bold hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 disabled:opacity-60 disabled:cursor-not-allowed"
           >
+            <SignInIcon aria-hidden="true" />
             {isLoading ? "Bom serviço!" : "Entrar"}
           </button>
         </form>

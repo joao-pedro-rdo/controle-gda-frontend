@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import client from "../services/client";
 
-// ✅ CORRIGIR: Exportar como named export
+// CORRIGIR: Exportar como named export
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  // 🔒 NOVA IMPLEMENTAÇÃO: Login sem localStorage
+  // NOVA IMPLEMENTAÇÃO: Login sem localStorage
   const login = async (credentials) => {
     try {
       const response = await client.post("/login", credentials);
@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // 🔒 NOVA IMPLEMENTAÇÃO: Logout via API
+  // NOVA IMPLEMENTAÇÃO: Logout via API
   // onDone: callback opcional executado após limpar a sessão (ex.: redirecionar)
   const logout = async (onDone) => {
     try {
@@ -43,7 +43,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // 🔒 NOVA IMPLEMENTAÇÃO: Verificação via API
+  // NOVA IMPLEMENTAÇÃO: Verificação via API
   useEffect(() => {
     const checkAuthentication = async () => {
       try {
