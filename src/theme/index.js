@@ -18,7 +18,12 @@ const field = {
     borderRadius: radii.field,
     [mobile]: { fontSize: "16px" },
     // Chakra pinta a borda de foco; mantemos a borda normal.
-    _focusVisible: { ...focusRing, borderColor: colors.cardBorder },
+    _focusVisible: {
+      ...focusRing,
+      borderColor: colors.cardBorder,
+      // Campo inválido focado mantém a borda de erro visível.
+      _invalid: { borderColor: colors.danger[500] },
+    },
   },
 };
 const touchField = { field: { [mobile]: { h: "44px", minH: "44px" } } };
@@ -34,7 +39,7 @@ const theme = extendTheme(
       global: {
         body: { fontFamily: fonts.body },
         // Todo controle focável, inclusive elementos crus fora do Chakra.
-        ":is(a, button, input, select, textarea, [tabindex]):focus-visible": {
+        ":is(a, button, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible": {
           outline: `2px dashed ${colors.warning[400]} !important`,
           outlineOffset: "2px",
         },
@@ -49,10 +54,8 @@ const theme = extendTheme(
       },
       Input: { variants: { outline: field }, sizes: { sm: touchField, md: touchField, lg: touchField } },
       Select: { variants: { outline: field }, sizes: { sm: touchField, md: touchField, lg: touchField } },
-      Textarea: {
-        variants: { outline: field.field },
-        sizes: { sm: touchField.field, md: touchField.field, lg: touchField.field },
-      },
+      // Textarea mantém a altura padrão (já maior que 44px).
+      Textarea: { variants: { outline: field.field } },
       Checkbox: { baseStyle: controlFocus },
       Radio: { baseStyle: controlFocus },
       Switch: { baseStyle: { track: { _focusVisible: focusRing } } },
