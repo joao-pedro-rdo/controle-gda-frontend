@@ -1,4 +1,4 @@
-const { colors, fonts } = require("./src/theme/tokens");
+const { colors, fonts, radii } = require("./src/theme/tokens");
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -6,6 +6,8 @@ module.exports = {
   theme: {
     extend: {
       colors,
+      // Cartões e painéis com o mesmo raio, seja qual for a classe usada.
+      borderRadius: { md: radii.card, lg: radii.card, xl: radii.card },
       fontFamily: { sans: [fonts.body] },
     },
   },

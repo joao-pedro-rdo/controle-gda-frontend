@@ -24,7 +24,7 @@ body {
   }
   .tabela-cartoes tr {
     border: 1px solid theme('colors.cardBorder');
-    border-radius: 8px;
+    border-radius: theme('borderRadius.lg');
     margin-bottom: 12px;
     padding: 4px 0;
     background: #fff;

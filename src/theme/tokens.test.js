@@ -19,5 +19,8 @@ test.each(["brand", "success", "danger"])("%s: texto legível", (n) => {
 test.each(["brand", "success", "danger", "warning"])("%s: selo legível", (n) =>
   expect(contrast(colors[n][800], colors[n][100])).toBeGreaterThanOrEqual(4.5)
 );
+test("contorno de foco com 3:1 sobre o fundo da página", () =>
+  expect(contrast(colors.warning[500], colors.page)).toBeGreaterThanOrEqual(3)
+);
 test("azul gov.br", () => expect(colors.brand[500]).toBe("#1351b4"));
 test("fonte", () => expect(fonts.body).toMatch(/^Rawline, Raleway/));

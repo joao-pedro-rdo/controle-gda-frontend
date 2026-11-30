@@ -43,7 +43,7 @@ const Login: React.FC = () => {
   const LockIcon = ICONS.senha as unknown as IconComp;
   const SignInIcon = ICONS.entrarUsuario as unknown as IconComp;
   const fieldClass =
-    "w-full min-h-[44px] pl-10 pr-3 py-2 text-base text-gray-900 bg-white border border-gray-500 rounded focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500";
+    "w-full min-h-[44px] pl-10 pr-3 py-2 text-base text-gray-900 bg-white border border-gray-500 rounded";
   const iconClass =
     "absolute left-3 top-1/2 -translate-y-1/2 text-brand-700 pointer-events-none";
 
@@ -112,7 +112,7 @@ const Login: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 text-white font-bold hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-500 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full min-h-[44px] mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 text-white font-bold hover:bg-brand-600 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <SignInIcon aria-hidden="true" />
             {isLoading ? "Bom serviço!" : "Entrar"}
