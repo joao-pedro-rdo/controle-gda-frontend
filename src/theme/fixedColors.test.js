@@ -30,7 +30,6 @@ const PENDING = [
   "components/features/Visitor/VisitorForm.jsx",
   "routes/CarCreate.js",
   "routes/ChangePassword.js",
-  "routes/Dashboard.js",
   "routes/ListVehicles.js",
   "routes/ManageScheduledVisitors.js",
   "routes/PessoasNaoAutorizadas.js",

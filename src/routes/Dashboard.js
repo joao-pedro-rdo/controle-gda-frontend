@@ -1,19 +1,28 @@
-import { Box, Button, Text } from "@chakra-ui/react";
-import { Link } from "react-router-dom";
+import { Badge, Button, Icon, Text, useToast } from "@chakra-ui/react";
 import Navbar from "../components/Navbar";
 import { useAuth } from "../context/AuthContext";
 import { useEffect, useState } from "react";
 import client from "../services/client";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
-import styled from "styled-components";
 import VisitorImage from "../components/VisitorImage";
-import { branding } from "../config/branding";
-import { Badge } from "@chakra-ui/react";
-import { MdCalendarToday } from "react-icons/md";
+import { ICONS } from "../components/icons";
+import { isInside } from "../utils/inside";
+
+// Linha de dado: ícone + rótulo (dt) e valor em negrito (dd).
+const Field = ({ icon, label, children }) => (
+  <div className="mt-1">
+    <dt className="inline-flex items-center gap-1 text-gray-700">
+      <Icon as={ICONS[icon]} boxSize="14px" aria-hidden="true" />
+      {label}:
+    </dt>{" "}
+    <dd className="inline font-bold break-words">{children}</dd>
+  </div>
+);
 
 const Dashboard = () => {
   const auth = useAuth();
+  const toast = useToast();
   const [entries, setEntries] = useState();
 
   useEffect(() => {
@@ -32,8 +41,6 @@ const Dashboard = () => {
       const entryResponse = await client.get(`/entries/${id}`);
       const entryData = entryResponse.data;
 
-
-      // 🎯 USAR NOVA ROTA ESPECÍFICA PARA SAÍDAS
       const exitPayload = {
         entryId: id,
         name: entryData.name,
@@ -46,7 +53,7 @@ const Dashboard = () => {
         contactPerson: entryData.contactPerson,
         isVisitor: entryData.isVisitor,
         isPermissionario: entryData.isPermissionario,
-        imagePath: entryData.imagePath, // ← Passar imagePath diretamente
+        imagePath: entryData.imagePath, // Passar imagePath diretamente
       };
 
       // Se for permissionário, adicionar CPF
@@ -54,14 +61,12 @@ const Dashboard = () => {
         exitPayload.CPF = entryData.idNumber;
       }
 
-
       // Chamar nova rota de saída
-      const response = await client.post("/exits", exitPayload, {
+      await client.post("/exits", exitPayload, {
         headers: {
           "Content-Type": "application/json",
         },
       });
-
 
       // Recarregar os dados após a atualização
       const entriesResponse = await client.get("/entries");
@@ -69,205 +74,134 @@ const Dashboard = () => {
         setEntries(entriesResponse.data);
       }
     } catch (error) {
-      console.error("❌ Erro ao registrar saída:", error);
-      console.error("❌ Detalhes do erro:", error.response?.data);
-      alert("Erro ao registrar saída. Tente novamente.");
+      console.error("Erro ao registrar saída:", error);
+      console.error("Detalhes do erro:", error.response?.data);
+      toast({
+        status: "error",
+        title: "Erro ao registrar saída. Tente novamente.",
+        isClosable: true,
+      });
     }
   };
 
+  const inside = entries ? entries.filter(isInside) : undefined;
+
   return (
-    <>
+    <div className="flex min-h-screen flex-col bg-page">
       <Navbar />
-      <Bg $src={branding.background} />
 
-      {["Guarda", "S2", "Scmt", "SFPC"].includes(auth.user.role) ? (
-        <Wrapper>
-          {entries &&
-            entries.map((el) => {
-              const date = Date.parse(el.time);
-              const newDate = format(date, "dd/MM/y HH:mm:ss", {
-                locale: pt,
-              });
+      <main className="flex-1">
+        {["Guarda", "S2", "Scmt", "SFPC"].includes(auth.user.role) ? (
+          <div className="mx-auto w-[92%] max-w-7xl py-4">
+            <h1 className="mb-4 flex items-center gap-2 text-2xl font-bold text-gray-900">
+              <Icon as={ICONS.usuarios} aria-hidden="true" />
+              No interior do quartel
+            </h1>
 
-              return (el.isVisitor &&
-                el.isScheduled != true &&
-                !el.exited &&
-                el.type === "Entrada") ||
-                (el.isPermissionario === true &&
-                  !el.exited &&
-                  el.type === "Entrada") ? (
-                <StyledBox
-                  key={el.id}
-                  maxW="sm"
-                  borderWidth="2px"
-                  borderRadius="lg"
-                  overflow="hidden"
-                  m="0.5rem"
-                  padding="0.5rem"
-                  bgColor="white"
-                >
-                  <Box display="flex" alignItems="baseline">
-                    <Badge
-                      borderRadius="full"
-                      px="2"
-                      colorScheme="teal"
-                      w="100%"
-                      textAlign="center"
-                      fontSize="0.9rem"
+            {inside && inside.length === 0 && (
+              <p className="flex items-center gap-2 text-gray-800">
+                <Icon as={ICONS.vazio} aria-hidden="true" />
+                Ninguém no interior do quartel
+              </p>
+            )}
+
+            {inside && inside.length > 0 && (
+              <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))]">
+                {inside.map((el) => {
+                  const newDate = format(
+                    Date.parse(el.time),
+                    "dd/MM/y HH:mm:ss",
+                    { locale: pt }
+                  );
+
+                  return (
+                    <article
+                      key={el.id}
+                      className="flex flex-col rounded-lg border-2 border-cardBorder bg-white p-3"
                     >
-                      {el.type}: {newDate}
-                    </Badge>
-                  </Box>
-                  <InnerBox>
-                    <div className="content-container">
-                      <div className="photo-container">
-                        <VisitorImage imagePath={el.imagePath} />
-                      </div>
+                      <Badge
+                        colorScheme="success"
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                        gap="2"
+                        borderRadius="full"
+                        px="2"
+                        fontSize="0.9rem"
+                        textTransform="none"
+                      >
+                        <Icon as={ICONS.horario} aria-hidden="true" />
+                        {el.type}: {newDate}
+                      </Badge>
 
-                      <div className="info-container">
-                        <Box mt="1" as="h4" lineHeight="tight">
-                          Nome: <strong>{el.name}</strong>
-                        </Box>
-                        <Box mt="1" as="h4" lineHeight="tight">
-                          Telefone: <strong>{el.phoneNumber}</strong>
-                        </Box>
-                        {/* Permissionário: o veículo tem registro próprio */}
-                        {el.licensePlate && (
-                          <>
-                            <Box mt="1" as="h4" lineHeight="tight">
-                              Carro:{" "}
-                              <strong>
+                      <div className="mt-3 flex gap-3">
+                        <div className="shrink-0">
+                          <VisitorImage imagePath={el.imagePath} />
+                        </div>
+
+                        <dl className="min-w-0 flex-1 break-words">
+                          <Field icon="nome" label="Nome">
+                            {el.name}
+                          </Field>
+                          <Field icon="telefone" label="Telefone">
+                            {el.phoneNumber}
+                          </Field>
+                          {/* Permissionário: o veículo tem registro próprio */}
+                          {el.licensePlate && (
+                            <>
+                              <Field icon="veiculo" label="Carro">
                                 {el.carModel} - {el.color}
-                              </strong>
-                            </Box>
-                            <Box mt="1" as="h4" lineHeight="tight">
-                              Placa: <strong>{el.licensePlate}</strong>
-                            </Box>
-                          </>
-                        )}
-                        <Box mt="1" as="h4" lineHeight="tight">
-                          Destino: <strong>{el.target}</strong>
-                        </Box>
-
-                        {/* 🎯 CONDIÇÃO ADICIONADA: Mostrar PERMISSIONÁRIO ou Contato */}
-                        <Box mt="1" as="h4" lineHeight="tight">
+                              </Field>
+                              <Field icon="documento" label="Placa">
+                                {el.licensePlate}
+                              </Field>
+                            </>
+                          )}
+                          <Field icon="destino" label="Destino">
+                            {el.target}
+                          </Field>
                           {el.isPermissionario ? (
-                            <Box mt="1" as="h4" lineHeight="tight">
-                              Tipo:{" "}
-                              <Badge
-                                ml="2"
-                                colorScheme="green"
-                                variant="solid"
-                                fontSize="0.8em"
-                              >
+                            <Field icon="tipo" label="Tipo">
+                              <Badge colorScheme="success" variant="solid">
                                 PERMISSIONÁRIO
                               </Badge>
-                            </Box>
+                            </Field>
                           ) : (
-                            <Box mt="1" as="h4" lineHeight="tight">
-                              Contato: <strong>{el.contactPerson}</strong>
-                            </Box>
+                            <Field icon="contato" label="Contato">
+                              {el.contactPerson}
+                            </Field>
                           )}
-                        </Box>
+                        </dl>
                       </div>
-                    </div>
-                    <div className="button-container">
+
                       {auth && auth.user.role === "Guarda" ? (
                         <Button
                           onClick={() => handleExit(el.id)}
-                          colorScheme="red"
+                          colorScheme="danger"
                           width="100%"
                           size="md"
+                          mt="3"
+                          leftIcon={<Icon as={ICONS.saida} aria-hidden="true" />}
                         >
                           Saída
                         </Button>
                       ) : null}
-                    </div>
-                  </InnerBox>
-                </StyledBox>
-              ) : null;
-            })}
-        </Wrapper>
-      ) : (
-        <Text>Perfil não definido ainda</Text>
-      )}
-      <Footer>
-        <Text fontStyle={"italic"}>Desenvolvido pelo 3° Sgt Ramos</Text>
-      </Footer>
-    </>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          <Text>Perfil não definido ainda</Text>
+        )}
+      </main>
+
+      <footer className="px-4 py-3">
+        <p className="italic text-gray-800">Desenvolvido pelo 3° Sgt Ramos</p>
+      </footer>
+    </div>
   );
 };
-
-const Footer = styled.div`
-  position: fixed;
-  top: 97vh;
-  left: 2%;
-`;
-
-const Wrapper = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: auto;
-  width: 90%;
-  margin-top: 10px;
-  border-radius: 20px;
-`;
-
-const Bg = styled.div`
-  @media (min-width: 700px) {
-    background-image: url(${(props) => props.$src});
-    background-repeat: no-repeat;
-    background-size: cover;
-    height: 100vh;
-    width: 100%;
-    opacity: 0.2;
-    position: fixed;
-    z-index: -1;
-    top: 5%;
-  }
-`;
-
-const StyledBox = styled(Box)`
-  width: 400px;
-  border: 2px solid black;
-  min-height: 200px;
-  @media (max-width: 700px) {
-    width: 90%;
-  }
-`;
-
-// Modifique o styled component InnerBox
-const InnerBox = styled.div`
-  display: flex;
-  flex-direction: column;
-
-  .content-container {
-    display: flex;
-    flex-direction: row;
-    margin-bottom: 10px;
-
-    .photo-container {
-      flex: 0 0 auto;
-      margin-right: 10px;
-    }
-
-    .info-container {
-      flex: 1;
-      min-width: 0;
-      overflow-wrap: break-word;
-      word-wrap: break-word;
-    }
-  }
-
-  .button-container {
-    width: 100%;
-    margin-top: 8px;
-    button {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-`;
 
 export default Dashboard;
