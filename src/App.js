@@ -3,6 +3,7 @@ import { AuthProvider, RequireAuth } from "./context/AuthContext";
 import { Routes, Route } from "react-router-dom";
 import Dashboard from "./routes/Dashboard";
 import { ChakraProvider } from "@chakra-ui/react";
+import theme from "./theme";
 import CarCreate from "./routes/CarCreate";
 import FrontControl from "./routes/FrontControl";
 import Visitors from "./routes/Visitors";
@@ -20,7 +21,7 @@ import Settings from "./routes/Settings";
 
 const App = () => {
   return (
-    <ChakraProvider>
+    <ChakraProvider theme={theme}>
       <AuthProvider>
         <Routes>
           {/* TODOS - OK */}
