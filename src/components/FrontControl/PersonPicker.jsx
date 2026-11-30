@@ -85,7 +85,7 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
                         mb={4}
                     />
                     {loading && <p className="text-center py-6 text-gray-600">Carregando...</p>}
-                    {error && <p className="text-center py-6 text-red-600">{error}</p>}
+                    {error && <p className="text-center py-6 text-danger-600">{error}</p>}
                     {!loading && !error && filtered.length === 0 && (
                         <p className="text-center py-6 text-gray-600">Nenhum cadastro ativo encontrado</p>
                     )}
@@ -98,7 +98,7 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
                                     <p className="text-sm text-gray-600 truncate">{config.detail(p)}</p>
                                     <p className="text-xs text-gray-500">CPF: {p.CPF ? formatCpf(p.CPF) : "pendente"}</p>
                                 </div>
-                                <Button size="sm" colorScheme={mode === "Saída" ? "red" : "green"} onClick={() => onSelect(p)}>
+                                <Button size="sm" colorScheme={mode === "Saída" ? "danger" : "success"} onClick={() => onSelect(p)}>
                                     {mode}
                                 </Button>
                             </li>

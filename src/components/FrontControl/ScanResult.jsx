@@ -1,23 +1,25 @@
 import { format } from "date-fns";
 import { Button } from "@chakra-ui/react";
 import VisitorImage from "../VisitorImage";
+import { ICONS } from "../icons";
 import { BLOCK_MESSAGES, OWNER_LABELS, warningText } from "../../utils/access";
 
 const KIND_LABELS = { militar: "MILITAR", permissionario: "PERMISSIONÁRIO", vehicle: "VEÍCULO" };
 
 function look(item) {
-    if (item.status === "blocked") return { box: "bg-red-600 text-white", title: "NÃO REGISTRADO" };
-    if (item.status === "error") return { box: "bg-red-600 text-white", title: "NÃO REGISTRADO" };
-    if (item.status === "repeated") return { box: "bg-gray-200 text-gray-800", title: "JÁ REGISTRADO AGORA" };
-    if (item.undone) return { box: "bg-gray-200 text-gray-800", title: "REGISTRO DESFEITO" };
+    if (item.status === "blocked") return { box: "bg-danger-600 text-white", title: "NÃO REGISTRADO", icon: ICONS.bloqueado };
+    if (item.status === "error") return { box: "bg-danger-600 text-white", title: "NÃO REGISTRADO", icon: ICONS.bloqueado };
+    if (item.status === "repeated") return { box: "bg-gray-200 text-gray-800", title: "JÁ REGISTRADO AGORA", icon: ICONS.aviso };
+    if (item.undone) return { box: "bg-gray-200 text-gray-800", title: "REGISTRO DESFEITO", icon: ICONS.desfazer };
     return item.mode === "Saída"
-        ? { box: "bg-red-100 text-red-900", title: "SAÍDA REGISTRADA" }
-        : { box: "bg-green-100 text-green-900", title: "ENTRADA REGISTRADA" };
+        ? { box: "bg-danger-100 text-danger-800", title: "SAÍDA REGISTRADA", icon: ICONS.saida }
+        : { box: "bg-success-100 text-success-800", title: "ENTRADA REGISTRADA", icon: ICONS.entrada };
 }
 
 // Último resultado do leitor, grande, para a Guarda conferir.
 const ScanResult = ({ item, onRegisterOwner, onUndo, canUndoItem }) => {
-    const { box, title } = look(item);
+    const { box, title, icon: TitleIcon } = look(item);
+    const WarningIcon = ICONS.aviso;
     const { subject, owner } = item;
     const photo = subject?.imagePath || owner?.imagePath;
     const isExit = item.mode === "Saída";
@@ -28,7 +30,10 @@ const ScanResult = ({ item, onRegisterOwner, onUndo, canUndoItem }) => {
 
     return (
         <section className={`w-full rounded-xl shadow p-5 md:p-6 ${box}`} aria-live="assertive">
-            <p className="text-2xl md:text-4xl font-extrabold text-center">{title}</p>
+            <p className="text-2xl md:text-4xl font-extrabold text-center inline-flex w-full items-center justify-center gap-3">
+                <TitleIcon aria-hidden="true" />
+                {title}
+            </p>
             {item.status === "blocked" && (
                 <p className="text-xl md:text-2xl font-bold text-center mt-2">{BLOCK_MESSAGES[item.reason]}</p>
             )}
@@ -60,15 +65,16 @@ const ScanResult = ({ item, onRegisterOwner, onUndo, canUndoItem }) => {
 
             {registered &&
                 item.warnings?.map((warning) => (
-                    <p key={warning.code} className="mt-4 bg-yellow-300 text-yellow-900 font-semibold rounded-lg p-3 text-center">
-                        ⚠️ {warningText(warning)}
+                    <p key={warning.code} className="mt-4 bg-warning-100 text-warning-800 font-semibold rounded-lg p-3 text-center">
+                        <WarningIcon aria-hidden="true" className="inline mr-2 align-text-top" />
+                        {warningText(warning)}
                     </p>
                 ))}
 
             {registered && (
                 <div className="flex flex-wrap justify-center gap-3 mt-5">
                     {offerOwner && (
-                        <Button colorScheme={isExit ? "red" : "green"} onClick={() => onRegisterOwner(item)}>
+                        <Button colorScheme={isExit ? "danger" : "success"} onClick={() => onRegisterOwner(item)}>
                             Registrar também {isExit ? "a saída" : "a entrada"} do dono
                         </Button>
                     )}

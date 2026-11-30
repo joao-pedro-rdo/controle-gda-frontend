@@ -14,6 +14,7 @@ import { useAccessScanner } from "../hooks/useAccessScanner";
 import { canUndo } from "../utils/access";
 import { parseQr, parseReaderInput } from "../utils/qr";
 import { apiErrorMessage } from "../utils/validation";
+import { ICONS } from "../components/icons";
 
 // Elementos em que a Guarda está digitando: não roubar o foco deles.
 const TYPING = "input, textarea, select, [role='dialog'], [role='menu'], [contenteditable='true']";
@@ -101,12 +102,12 @@ const FrontControl = () => {
     <>
       <Navbar />
       <main
-        className={`border-t-8 ${mode === "Saída" ? "border-red-600 bg-red-50" : "border-green-600 bg-green-50"} min-h-screen`}
+        className={`border-t-8 ${mode === "Saída" ? "border-danger-600 bg-danger-50" : "border-success-600 bg-success-50"} min-h-screen`}
       >
         <div className="flex flex-col items-center gap-5 w-full max-w-4xl mx-auto px-4 py-6">
           <AccessModeToggle mode={mode} onChange={setMode} />
 
-          <ScannerModeToggle useCameraScanner={useCamera} onToggle={() => setUseCamera((value) => !value)} />
+          <ScannerModeToggle useCameraScanner={useCamera} onChange={setUseCamera} />
 
           {useCamera ? (
             <div className="w-full max-w-md mx-auto">
@@ -122,7 +123,12 @@ const FrontControl = () => {
                 className="fixed -top-[9999px]"
                 onInput={handleReaderInput}
               />
-              <Badge colorScheme={ready ? "green" : "red"} fontSize="1rem" className="px-4 py-2">
+              <Badge
+                colorScheme={ready ? "success" : "danger"}
+                fontSize="1rem"
+                className="px-4 py-2 inline-flex items-center gap-2"
+              >
+                {ready ? <ICONS.ok aria-hidden="true" /> : <ICONS.aviso aria-hidden="true" />}
                 {ready ? "Leitor pronto" : "Leitor sem foco: clique na tela"}
               </Badge>
             </>
@@ -142,14 +148,35 @@ const FrontControl = () => {
             <p className="text-lg md:text-2xl text-center">Aguardando leitura do QR Code...</p>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-center">
-            <Button as={Link} to="/visitante" colorScheme="teal" className="w-44">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-center w-full sm:w-auto">
+            <Button
+              as={Link}
+              to="/visitante"
+              colorScheme="brand"
+              minH="44px"
+              leftIcon={<ICONS.visitante aria-hidden="true" />}
+              className="w-full sm:w-44"
+            >
               Visitante
             </Button>
-            <Button colorScheme="blue" className="w-44" onClick={() => setPicker("militar")}>
+            <Button
+              variant="outline"
+              colorScheme="brand"
+              minH="44px"
+              leftIcon={<ICONS.militar aria-hidden="true" />}
+              className="w-full sm:w-44"
+              onClick={() => setPicker("militar")}
+            >
               Militar
             </Button>
-            <Button colorScheme="purple" className="w-44" onClick={() => setPicker("permissionario")}>
+            <Button
+              variant="outline"
+              colorScheme="brand"
+              minH="44px"
+              leftIcon={<ICONS.permissionario aria-hidden="true" />}
+              className="w-full sm:w-44"
+              onClick={() => setPicker("permissionario")}
+            >
               Permissionário
             </Button>
           </div>

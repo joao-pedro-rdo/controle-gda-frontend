@@ -5,12 +5,6 @@ const path = require("path");
 // seguinte remove entradas daqui; caminhos relativos a src, com "/".
 const PENDING = [
   "components/CsvImport.jsx",
-  "components/FrontControl/AccessModeToggle.jsx",
-  "components/FrontControl/PersonPicker.jsx",
-  "components/FrontControl/RecentScans.jsx",
-  "components/FrontControl/ScanResult.jsx",
-  "components/FrontControl/ScannerModeToggle.jsx",
-  "components/QRCodeInput/index.js",
   "components/Report/ReportFilters.jsx",
   "components/Report/ReportTable.jsx",
   "components/Report/ReportTableRow.jsx",
@@ -37,7 +31,6 @@ const PENDING = [
   "routes/CarCreate.js",
   "routes/ChangePassword.js",
   "routes/Dashboard.js",
-  "routes/FrontControl.js",
   "routes/ListVehicles.js",
   "routes/ManageScheduledVisitors.js",
   "routes/PessoasNaoAutorizadas.js",

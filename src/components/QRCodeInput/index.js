@@ -2,25 +2,27 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Box, Button, Flex, Text, useToast } from '@chakra-ui/react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import styled from 'styled-components';
+import { ICONS } from '../icons';
 
 const CamBox = styled.div`
   width: 400px;
   max-width: 90%;
   margin-bottom: 20px;
-  
+
   @media (max-width: 768px) {
     width: 300px;
   }
 `;
 
 const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
-    const [qrScanner, setQrScanner] = useState(null);
     const [isFacingUser, setIsFacingUser] = useState(false);
     const qrBoxRef = useRef(null);
     const toast = useToast();
     const qrScannerIdRef = useRef('qr-reader-' + Math.random().toString(36).substring(2, 15));
     const lastErrorToastRef = useRef(0);
     const scannerInitializedRef = useRef(false);
+    // Limpeza da câmera anterior: a próxima só abre depois que ela terminar.
+    const previousCleanupRef = useRef(Promise.resolve());
 
     useEffect(() => {
         // Verificar se o navegador suporta as APIs necessárias
@@ -37,38 +39,57 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
     }, []);
 
     useEffect(() => {
-        const startScanner = async () => {
+        // Instância local: a limpeza deste efeito desliga exatamente esta câmera.
+        let cancelled = false;
+        const previous = previousCleanupRef.current;
+
+        const started = previous.then(async () => {
+            if (cancelled) return null;
+
+            const config = {
+                fps: 5,
+                qrbox: { width: 250, height: 250 },
+                aspectRatio: 1.0,
+                showTorchButtonIfSupported: true,
+                formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+                disableFlip: false,
+                verbose: false  // Desativar logs verbosos
+            };
+
+            const facingMode = isFacingUser ? "user" : "environment";
+
+            let html5QrCode;
             try {
-                if (qrScanner) {
-                    // Parar o scanner existente antes de iniciar um novo
-                    await qrScanner.stop().catch(() => {});
-                    qrScanner.clear();
-                    // Pequena pausa para garantir que recursos sejam liberados
-                    await new Promise(resolve => setTimeout(resolve, 300));
-                }
-
-                const config = {
-                    fps: 5,
-                    qrbox: { width: 250, height: 250 },
-                    aspectRatio: 1.0,
-                    showTorchButtonIfSupported: true,
-                    formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
-                    disableFlip: false,
-                    verbose: false  // Desativar logs verbosos
-                };
-
-                const html5QrCode = new Html5Qrcode(qrScannerIdRef.current);
-                setQrScanner(html5QrCode);
-
-                const facingMode = isFacingUser ? "user" : "environment";
-
+                html5QrCode = new Html5Qrcode(qrScannerIdRef.current);
                 await html5QrCode.start(
                     { facingMode },
                     config,
-                    handleQrCodeSuccess,
-                    handleQrCodeError
+                    (decodedText) => {
+                        if (!cancelled) handleQrCodeSuccess(decodedText);
+                    },
+                    (error) => {
+                        if (!cancelled) handleQrCodeError(error);
+                    }
                 );
+            } catch (err) {
+                // Não abriu: não há o que parar (a biblioteca lança se não está rodando).
+                if (!cancelled) {
+                    console.error("Erro ao iniciar scanner:", err);
 
+                    showToastWithThrottle({
+                        title: "Erro na câmera",
+                        description: "Verifique se você permitiu o acesso à câmera",
+                        status: "error",
+                        duration: 5000,
+                        isClosable: true,
+                    });
+
+                    onError(err);
+                }
+                return null;
+            }
+
+            if (!cancelled) {
                 scannerInitializedRef.current = true;
 
                 showToastWithThrottle({
@@ -78,32 +99,23 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
                     duration: 3000,
                     isClosable: true,
                 });
-            } catch (err) {
-                console.error("Erro ao iniciar scanner:", err);
-
-                showToastWithThrottle({
-                    title: "Erro na câmera",
-                    description: "Verifique se você permitiu o acesso à câmera",
-                    status: "error",
-                    duration: 5000,
-                    isClosable: true,
-                });
-
-                onError(err);
             }
-        };
-
-        startScanner();
+            return html5QrCode;
+        });
 
         return () => {
-            if (qrScanner) {
-                qrScanner
-                    .stop()
-                    .then(() => {
-                        scannerInitializedRef.current = false;
-                    })
-                    .catch(err => console.error("Erro ao parar scanner:", err));
-            }
+            cancelled = true;
+            scannerInitializedRef.current = false;
+            // Espera o start terminar (ou falhar) e só então para e limpa.
+            previousCleanupRef.current = started.then(async (html5QrCode) => {
+                if (!html5QrCode) return;
+                try {
+                    await html5QrCode.stop();
+                    html5QrCode.clear();
+                } catch (err) {
+                    console.error("Erro ao parar scanner:", err);
+                }
+            });
         };
     }, [isFacingUser]);
 
@@ -155,42 +167,29 @@ const QRCodeInput = ({ onScan, onError, showRawData = false }) => {
         }
 
         // Apenas erros realmente críticos vão chegar aqui
-        //console.error("Erro crítico na leitura do QR code:", error);
-
-        // Usar throttling para evitar mensagens repetitivas
-        // showToastWithThrottle({
-        //     title: "Erro na câmera",
-        //     description: "Ocorreu um problema com o scanner QR",
-        //     status: "error",
-        //     duration: 5000,
-        //     isClosable: true,
-        // });
-
         onError(error);
     };
 
-    const toggleCamera = async () => {
-        if (qrScanner) {
-            await qrScanner.stop();
-            scannerInitializedRef.current = false;
-        }
+    // Só muda a câmera: a limpeza do efeito desliga a atual antes da próxima abrir.
+    const toggleCamera = () => setIsFacingUser((value) => !value);
 
-        setIsFacingUser(!isFacingUser);
-    };
+    const SwitchIcon = ICONS.trocarCamera;
 
     return (
         <Box>
             <CamBox ref={qrBoxRef}>
                 <div id={qrScannerIdRef.current} style={{ width: '100%' }} />
-                <Text textAlign="center" mt={2} color="green.500">
+                <Text textAlign="center" mt={2} color="brand.700">
                     Escaneamento ativo - posicione o QR Code na área acima
                 </Text>
             </CamBox>
             <Flex justify="center" mb={4}>
                 <Button
                     onClick={toggleCamera}
-                    colorScheme="blue"
+                    colorScheme="brand"
                     size="sm"
+                    minH="44px"
+                    leftIcon={<SwitchIcon aria-hidden="true" />}
                 >
                     Alternar Câmera
                 </Button>
