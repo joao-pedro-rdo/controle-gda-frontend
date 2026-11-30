@@ -41,11 +41,11 @@ export const NavLinks = ({ items, pathname, stacked, onNavigate }) =>
                     as="button"
                     type="button"
                     className={itemClass(active, stacked)}
-                    // O Chakra põe os filhos num span interno: ele é a linha flex.
-                    sx={{ "> span": { display: "flex", alignItems: "center", gap: "8px", width: "100%" } }}
                 >
-                    {content}
-                    <Icon as={ICONS.chevron} boxSize="12px" ml="auto" aria-hidden="true" />
+                    <span className="flex w-full items-center gap-2">
+                        {content}
+                        <Icon as={ICONS.chevron} boxSize="12px" className={stacked ? "ml-auto" : undefined} aria-hidden="true" />
+                    </span>
                 </MenuButton>
                 <MenuList zIndex={1500}>
                     {item.items.map((sub) => (
