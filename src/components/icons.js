@@ -2,7 +2,7 @@
 import {
     FaArrowLeft, FaBan, FaBarcode, FaBars, FaCalendarAlt, FaCalendarDay, FaCamera, FaCar,
     FaCheck, FaCheckCircle, FaChevronDown, FaClock, FaCog, FaEdit, FaExchangeAlt, FaExclamationTriangle,
-    FaExternalLinkAlt, FaFileAlt, FaAddressCard, FaFileExport, FaFileImport, FaTimesCircle, FaUserSlash, FaHome, FaIdCard,
+    FaFileAlt, FaAddressCard, FaFileExport, FaFileImport, FaTimesCircle, FaUserSlash, FaHome, FaIdCard,
     FaImage, FaInbox, FaInfoCircle, FaMapMarkerAlt, FaPhone, FaPlus, FaPowerOff,
     FaPrint, FaQrcode, FaRedo, FaSave, FaSearch, FaShieldAlt, FaSignInAlt,
     FaSignOutAlt, FaSyncAlt, FaIdBadge, FaLock, FaTimes, FaTrash, FaUndo, FaUser, 
@@ -32,6 +32,7 @@ export const ICONS = {
     reativar: FaRedo,
     excluir: FaTrash,
     desfazer: FaUndo,
+    restaurar: FaRedo,
     novo: FaPlus,
     buscar: FaSearch,
     importar: FaFileImport,
@@ -61,6 +62,5 @@ export const ICONS = {
     vazio: FaInbox,
     menu: FaBars,
     chevron: FaChevronDown,
-    abrir: FaExternalLinkAlt,
     info: FaInfoCircle,
 };

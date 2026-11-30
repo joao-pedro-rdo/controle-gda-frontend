@@ -81,6 +81,7 @@ export const PessoaNaoAutorizadaForm = ({
                     icon="nome"
                     defaultValue={toEdit?.nome}
                     required
+                    requiredMark
                 />
                 <InputField
                     id="CPF"
@@ -90,11 +91,11 @@ export const PessoaNaoAutorizadaForm = ({
                     mask="999.999.999-99"
                     defaultValue={toEdit?.CPF}
                     required
+                    requiredMark
                 />
                 <FormControl>
                     <FormLabel>Observação</FormLabel>
                     <Textarea
-                        borderColor="gray.500"
                         name="observacao"
                         placeholder="Motivo da restrição, observações importantes..."
                         rows={4}

@@ -65,14 +65,14 @@ const Users = () => {
               className={`${isMd ? "flex gap-4" : "flex flex-col gap-4"}`}
             >
               <label htmlFor="login">
-                Login: <Input className="w-[90%] mb-4" type="text" name="newLogin" />
+                Login: <Input className="w-[90%] mb-4" type="text" id="login" name="newLogin" />
               </label>
               <label htmlFor="password">
-                Senha: <Input className="w-[90%] mb-4" type="password" name="newPassword" />
+                Senha: <Input className="w-[90%] mb-4" type="password" id="password" name="newPassword" />
               </label>
               <label htmlFor="role">
                 Permissões:{" "}
-                <Select name="role">
+                <Select id="role" name="role">
                   <option value="S2">S2</option>
                   <option value="Guarda">Guarda</option>
                   <option value="SFPC">SFPC</option>

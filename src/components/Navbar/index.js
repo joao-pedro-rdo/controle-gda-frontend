@@ -72,7 +72,7 @@ const Navbar = () => {
     <>
       <header className="bg-white shadow-md print:hidden">
         <div className="flex items-center justify-between gap-3 px-3 py-2">
-          <Link to="/" className="flex min-w-0 items-center gap-2 text-brand-600">
+          <Link to="/" className="flex min-w-0 min-h-[44px] md:min-h-0 items-center gap-2 text-brand-600">
             <img
               src={branding.logo}
               alt={`Logo ${branding.title}`}

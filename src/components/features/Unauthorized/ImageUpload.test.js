@@ -1,4 +1,4 @@
-import { act } from "react-dom/test-utils";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import ImageUpload from "./ImageUpload";
 
@@ -7,9 +7,10 @@ const mockToast = jest.fn();
 // O Jest do CRA não resolve os "exports" do Chakra.
 jest.mock("@chakra-ui/react", () => ({
     Box: ({ children }) => <div>{children}</div>,
-    Button: ({ children, onClick }) => <button onClick={onClick}>{children}</button>,
-    IconButton: ({ onClick }) => <button onClick={onClick} />,
-    HStack: ({ children }) => <div>{children}</div>,
+    Button: ({ children, onClick, "aria-label": label }) => (
+        <button onClick={onClick} aria-label={label}>{children}</button>
+    ),
+    Tooltip: ({ children }) => <>{children}</>,
     Image: () => null,
     useToast: () => mockToast,
 }));
@@ -56,4 +57,19 @@ test("imagem acima de 5MB mostra toast de erro, sem selecionar", () => {
         expect.objectContaining({ description: "A imagem deve ter no máximo 5MB", status: "error", isClosable: true })
     );
     expect(onFileSelect).not.toHaveBeenCalled();
+});
+
+test("remover a imagem tem ícone e texto e limpa a seleção", () => {
+    const onFileSelect = jest.fn();
+    const onImageCapture = jest.fn();
+    act(() =>
+        root.render(<ImageUpload onFileSelect={onFileSelect} onImageCapture={onImageCapture} currentImage="x/foto.jpg" />)
+    );
+    const remove = container.querySelector('[aria-label="Remover imagem"]');
+    expect(remove.querySelector("svg").getAttribute("aria-hidden")).toBe("true");
+    expect(remove.textContent).toBe("Remover imagem");
+    act(() => remove.click());
+    expect(onFileSelect).toHaveBeenCalledWith(null);
+    expect(onImageCapture).toHaveBeenCalledWith("");
+    expect(container.textContent).toContain("Sem imagem");
 });

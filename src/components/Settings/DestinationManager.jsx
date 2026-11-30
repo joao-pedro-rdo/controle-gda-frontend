@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useToast } from '@chakra-ui/react';
 import { ICONS } from '../icons';
-import { FIELD_CLASS } from '../features/Visitor/InputField';
+import { FIELD_CLASS } from '../fieldClass';
+import RowAction from '../RowAction';
 import { useDestinations } from '../../hooks/useDestinations';
 
 const DestinationManager = () => {
@@ -70,10 +71,10 @@ const DestinationManager = () => {
         <button
           type="button"
           onClick={handleReset}
-          className="flex items-center gap-2 px-3 py-1 min-h-[44px] md:min-h-0 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-3 py-1 min-h-[44px] md:min-h-0 text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
           title="Restaurar destinos padrão"
         >
-          <ICONS.desfazer aria-hidden="true" className="text-xs" />
+          <ICONS.restaurar aria-hidden="true" className="text-xs" />
           Restaurar Padrão
         </button>
       </div>
@@ -99,7 +100,7 @@ const DestinationManager = () => {
           type="button"
           onClick={handleAdd}
           disabled={!newDestination.trim() || isAdding}
-          className="flex items-center gap-2 px-4 py-2 min-h-[44px] bg-brand-500 hover:bg-brand-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+          className="flex items-center gap-2 px-4 py-2 min-h-[44px] bg-brand-500 hover:bg-brand-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-full transition-colors"
         >
           <ICONS.novo aria-hidden="true" />
           {isAdding ? 'Adicionando...' : 'Adicionar'}
@@ -117,18 +118,16 @@ const DestinationManager = () => {
           destinations.map((destination, index) => (
             <div
               key={index}
-              className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+              className="flex flex-wrap items-center justify-between gap-2 p-3 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
             >
-              <span className="font-medium text-gray-700">{destination}</span>
-              <button
-                type="button"
-                onClick={() => handleRemove(destination)}
-                className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-danger-700 hover:bg-danger-50 rounded-lg transition-colors"
-                title="Remover destino"
+              <span className="min-w-0 break-words font-medium text-gray-700">{destination}</span>
+              <RowAction
+                icon="excluir"
+                label="Remover destino"
                 aria-label={`Remover destino ${destination}`}
-              >
-                <ICONS.excluir aria-hidden="true" />
-              </button>
+                colorScheme="danger"
+                onClick={() => handleRemove(destination)}
+              />
             </div>
           ))
         )}

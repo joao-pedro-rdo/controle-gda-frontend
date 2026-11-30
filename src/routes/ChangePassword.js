@@ -77,7 +77,7 @@ const ChangePassword = () => {
           p={8}
           border="1px solid"
           borderColor="cardBorder"
-          borderRadius={15}
+          borderRadius="card"
         >
           <form onSubmit={handleSubmit(onSubmit)}>
             <Flex flexDir={"column"} gap={10}>
@@ -85,16 +85,25 @@ const ChangePassword = () => {
                 Mudança de Senha
               </Text>
               <Box>
-                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Senha antiga:</FormLabel>
-                <Input type="password" {...register("oldPassword")} />
+                <FormLabel htmlFor="oldPassword" display="flex" alignItems="center" gap={2}>
+                  <ICONS.senha aria-hidden="true" />
+                  Senha antiga:
+                </FormLabel>
+                <Input id="oldPassword" type="password" {...register("oldPassword")} />
               </Box>
               <Box>
-                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Nova Senha:</FormLabel>
-                <Input type="password" {...register("newPassword")} />
+                <FormLabel htmlFor="newPassword" display="flex" alignItems="center" gap={2}>
+                  <ICONS.senha aria-hidden="true" />
+                  Nova Senha:
+                </FormLabel>
+                <Input id="newPassword" type="password" {...register("newPassword")} />
               </Box>
               <Box>
-                <FormLabel><ICONS.senha aria-hidden="true" className="inline mr-2" />Repita a nova senha:</FormLabel>
-                <Input type="password" {...register("newPasswordAgain")} />
+                <FormLabel htmlFor="newPasswordAgain" display="flex" alignItems="center" gap={2}>
+                  <ICONS.senha aria-hidden="true" />
+                  Repita a nova senha:
+                </FormLabel>
+                <Input id="newPasswordAgain" type="password" {...register("newPasswordAgain")} />
               </Box>
               <Button type="submit" colorScheme="brand" leftIcon={<ICONS.salvar aria-hidden="true" />}>
                 Alterar Senha

@@ -29,7 +29,7 @@ const Settings = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="mb-4 flex items-center min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors"
+            className="mb-4 -ml-3 px-3 flex items-center min-h-[44px] rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-colors"
           >
             <ICONS.voltar aria-hidden="true" className="mr-2" />
             <span className="font-medium">Voltar</span>
@@ -57,7 +57,7 @@ const Settings = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="mb-4 flex items-center min-h-[44px] text-gray-600 hover:text-gray-900 transition-colors group"
+          className="mb-4 -ml-3 px-3 flex items-center min-h-[44px] rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-200 transition-colors group"
         >
           <ICONS.voltar aria-hidden="true" className="mr-2 group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium">Voltar</span>

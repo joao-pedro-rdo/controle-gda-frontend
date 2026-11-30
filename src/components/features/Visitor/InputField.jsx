@@ -1,8 +1,6 @@
 import InputMask from "react-input-mask";
+import { FIELD_CLASS } from "../../fieldClass";
 import { ICONS } from "../../icons";
-
-export const FIELD_CLASS =
-    "block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded";
 
 const InputField = ({
     id,
@@ -19,6 +17,7 @@ const InputField = ({
     maxLength,
     className = "",
     icon,
+    requiredMark = false,
     ...props
 }) => {
     const InputComponent = mask ? InputMask : "input";
@@ -26,7 +25,10 @@ const InputField = ({
 
     return (
         <div>
-            <label htmlFor={id} className="block text-sm font-medium text-gray-700">{label}</label>
+            <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+                {label}
+                {requiredMark && <span aria-hidden="true" className="ml-1 text-danger-600">*</span>}
+            </label>
             <div className="relative mt-1">
                 <InputComponent
                     type={type}

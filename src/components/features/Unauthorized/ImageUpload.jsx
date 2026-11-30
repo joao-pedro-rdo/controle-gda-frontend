@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { Box, Button, Image, IconButton, useToast } from "@chakra-ui/react";
+import { Box, Button, Image, useToast } from "@chakra-ui/react";
 import { ICONS } from "../../icons";
+import RowAction from "../../RowAction";
 import { PhotoCapture } from "./PhotoCapture";
 
 const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
@@ -74,7 +75,7 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
             />
 
             {previewImage && (
-                <Box position="relative" display="inline-block" mb={4}>
+                <Box display="flex" flexDirection="column" alignItems="flex-start" gap={2} mb={4}>
                     <Image
                         src={previewImage}
                         alt="Preview"
@@ -85,18 +86,7 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
                         borderColor="gray.300"
                         borderRadius="md"
                     />
-                    <IconButton
-                        icon={<ICONS.excluir aria-hidden="true" />}
-                        aria-label="Remover imagem"
-                        size="sm"
-                        colorScheme="danger"
-                        variant="outline"
-                        bg="white"
-                        position="absolute"
-                        top={-2}
-                        right={-2}
-                        onClick={removeImage}
-                    />
+                    <RowAction icon="excluir" label="Remover imagem" colorScheme="danger" variant="outline" onClick={removeImage} />
                 </Box>
             )}
 

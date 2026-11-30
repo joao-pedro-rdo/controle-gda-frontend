@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { COLOR_OPTIONS } from "../../../utils/validation";
-import { FIELD_CLASS } from "../Visitor/InputField";
+import { FIELD_CLASS } from "../../fieldClass";
 
 const OTHER = "__outra__";
 

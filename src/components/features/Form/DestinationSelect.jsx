@@ -1,5 +1,5 @@
 import { useDestinations } from "../../../hooks/useDestinations";
-import { FIELD_CLASS } from "../Visitor/InputField";
+import { FIELD_CLASS } from "../../fieldClass";
 
 // Dropdown com as seções cadastradas em Configurações (mesma lista dos
 // destinos de visitante). Um valor antigo fora da lista continua aparecendo

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button, Radio, RadioGroup, Stack } from '@chakra-ui/react';
 import styled from 'styled-components';
 import { ICONS } from '../icons';
-import { FIELD_CLASS } from '../features/Visitor/InputField';
+import { FIELD_CLASS } from '../fieldClass';
 
 const SFormControl = styled.form`
   @media print {
@@ -160,7 +160,7 @@ const ReportFilters = ({
               colorScheme="gray"
               size={{ base: 'md', md: 'md' }}
               className="flex-1 sm:flex-initial"
-              leftIcon={<ICONS.reativar aria-hidden="true" />}
+              leftIcon={<ICONS.horario aria-hidden="true" />}
             >
               Últimas 24h
             </Button>

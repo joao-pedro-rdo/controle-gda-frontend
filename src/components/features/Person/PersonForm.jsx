@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Checkbox, useToast } from "@chakra-ui/react";
 import client from "../../../services/client";
+import { FIELD_CLASS } from "../../fieldClass";
 import { ICONS } from "../../icons";
 import FormSection from "../Visitor/FormSection";
 import ImageCapture from "../Visitor/ImageCapture";
-import InputField, { FIELD_CLASS } from "../Visitor/InputField";
+import InputField from "../Visitor/InputField";
 import ColorSelect from "../Form/ColorSelect";
 import DestinationSelect from "../Form/DestinationSelect";
 import VisitorImage from "../../VisitorImage";
@@ -119,7 +120,13 @@ const PersonForm = ({ kind, id }) => {
         }
     };
 
-    if (loadError) return <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-800">{loadError}</p>;
+    if (loadError) {
+        return (
+            <p className="bg-danger-50 border border-danger-200 rounded-lg p-4 text-danger-800 flex items-center gap-2">
+                <ICONS.aviso aria-hidden="true" className="shrink-0" /> {loadError}
+            </p>
+        );
+    }
     if (isEdit && !person) return <p className="text-gray-600">Carregando...</p>;
 
     const value = person || {};
@@ -128,12 +135,14 @@ const PersonForm = ({ kind, id }) => {
     return (
         <div className="space-y-6">
             {isEdit && !value.active && (
-                <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4">
+                <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4 flex items-center gap-2">
+                    <ICONS.aviso aria-hidden="true" className="shrink-0" />
                     Cadastro inativo: o QR não registra entrada nem saída.
                 </p>
             )}
             {isEdit && !value.CPF && (
-                <p className="bg-warning-100 text-warning-900 rounded-lg p-4">
+                <p className="bg-warning-100 text-warning-900 rounded-lg p-4 flex items-center gap-2">
+                    <ICONS.aviso aria-hidden="true" className="shrink-0" />
                     CPF pendente. Se o CPF informado já for de outro militar, os veículos passam para ele.
                 </p>
             )}
