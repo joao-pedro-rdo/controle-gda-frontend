@@ -58,7 +58,9 @@ const PersonPicker = ({ kind, mode, onClose, onSelect }) => {
     const filtered = useMemo(() => {
         const term = search.trim().toLowerCase();
         const digits = digitsOnly(term);
-        if (!term || !config) return people;
+        // Fechando a janela (kind nulo) a lista ainda é desenhada uma vez.
+        if (!config) return [];
+        if (!term) return people;
         return people.filter(
             (p) =>
                 `${config.label(p)} ${p.completeName}`.toLowerCase().includes(term) ||
