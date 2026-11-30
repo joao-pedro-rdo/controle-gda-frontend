@@ -1,4 +1,5 @@
 import { useDestinations } from "../../../hooks/useDestinations";
+import { FIELD_CLASS } from "../Visitor/InputField";
 
 // Dropdown com as seções cadastradas em Configurações (mesma lista dos
 // destinos de visitante). Um valor antigo fora da lista continua aparecendo
@@ -21,7 +22,7 @@ const DestinationSelect = ({ id = "section", name = "section", label = "Seção"
                 defaultValue={defaultValue}
                 required={required}
                 disabled={loading}
-                className="mt-1 block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded disabled:bg-gray-100"
+                className={`mt-1 ${FIELD_CLASS} disabled:bg-gray-100`}
             >
                 <option value="">{loading ? "Carregando..." : "Selecione..."}</option>
                 {options.map((destination) => (

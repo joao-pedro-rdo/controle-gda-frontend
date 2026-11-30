@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { COLOR_OPTIONS } from "../../../utils/validation";
+import { FIELD_CLASS } from "../Visitor/InputField";
 
 const OTHER = "__outra__";
 
@@ -13,7 +14,7 @@ const ColorSelect = ({ id = "color", name = "color", label = "Cor", defaultValue
 
     const value = choice === OTHER ? other : choice;
     const inputClass =
-        "mt-1 block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded disabled:bg-gray-100";
+        `mt-1 ${FIELD_CLASS} disabled:bg-gray-100`;
 
     return (
         <div>

@@ -160,8 +160,11 @@ const VehicleForm = () => {
 
             {vehicle && (
                 <section className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Dono</h2>
-                    <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
+                        <ICONS.usuario aria-hidden="true" className="text-brand-500" />
+                        Dono
+                    </h2>
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
                         <span className="flex-1">
                             {vehicle.owner ? (
                                 <>
@@ -176,6 +179,7 @@ const VehicleForm = () => {
                         </span>
                         <Button
                             variant="outline"
+                            className="w-full sm:w-auto"
                             leftIcon={changingOwner ? <ICONS.cancelar aria-hidden="true" /> : vehicle.owner ? <ICONS.transferir aria-hidden="true" /> : <ICONS.usuario aria-hidden="true" />}
                             onClick={() => { setChangingOwner((open) => !open); setOwner(null); }}
                         >
@@ -185,7 +189,7 @@ const VehicleForm = () => {
                     {changingOwner && (
                         <div className="mt-4 space-y-3">
                             <OwnerPicker value={owner} onChange={setOwner} />
-                            <Button colorScheme="brand" leftIcon={<ICONS.confirmar aria-hidden="true" />} isDisabled={!owner} isLoading={saving} onClick={saveOwner}>
+                            <Button colorScheme="brand" className="w-full sm:w-auto" leftIcon={<ICONS.confirmar aria-hidden="true" />} isDisabled={!owner} isLoading={saving} onClick={saveOwner}>
                                 Confirmar novo dono
                             </Button>
                         </div>

@@ -68,8 +68,8 @@ export const PhotoCapture = ({ onImageCapture }) => {
     };
 
     return (
-        <Box>
-            <Button colorScheme="brand" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={handleOpen}>
+        <Box className="w-full sm:w-auto">
+            <Button colorScheme="brand" className="w-full sm:w-auto" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={handleOpen}>
                 Capturar Foto
             </Button>
 
@@ -89,7 +89,7 @@ export const PhotoCapture = ({ onImageCapture }) => {
                                 />
                                 <canvas ref={canvasRef} style={{ display: "none" }} />
                             </Box>
-                            <Button colorScheme="brand" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={capturePhoto}>
+                            <Button colorScheme="brand" className="w-full sm:w-auto" leftIcon={<ICONS.camera aria-hidden="true" />} onClick={capturePhoto}>
                                 Tirar Foto
                             </Button>
                         </VStack>

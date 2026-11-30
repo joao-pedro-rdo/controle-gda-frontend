@@ -61,7 +61,7 @@ const OwnerPicker = ({ value, onChange }) => {
                         {selected.completeName} - CPF {selected.CPF ? formatCpf(selected.CPF) : "pendente"}
                     </span>
                 </span>
-                <Button size="sm" variant="outline" leftIcon={<ICONS.transferir aria-hidden="true" />} onClick={() => onChange(null)}>
+                <Button size="sm" variant="outline" className="w-full sm:w-auto" leftIcon={<ICONS.transferir aria-hidden="true" />} onClick={() => onChange(null)}>
                     Trocar
                 </Button>
             </div>

@@ -5,7 +5,7 @@ import client from "../../../services/client";
 import { ICONS } from "../../icons";
 import FormSection from "../Visitor/FormSection";
 import ImageCapture from "../Visitor/ImageCapture";
-import InputField from "../Visitor/InputField";
+import InputField, { FIELD_CLASS } from "../Visitor/InputField";
 import ColorSelect from "../Form/ColorSelect";
 import DestinationSelect from "../Form/DestinationSelect";
 import VisitorImage from "../../VisitorImage";
@@ -20,8 +20,7 @@ const VEHICLE_RULES = {
     vehicleColor: ["Cor do veículo", "text", true],
 };
 
-const selectClass =
-    "mt-1 block w-full px-3 py-2 min-h-[44px] text-base md:text-sm text-gray-900 bg-white border border-gray-500 rounded";
+const selectClass = `mt-1 ${FIELD_CLASS}`;
 
 // Cadastro e edição de militar ou permissionário.
 const PersonForm = ({ kind, id }) => {

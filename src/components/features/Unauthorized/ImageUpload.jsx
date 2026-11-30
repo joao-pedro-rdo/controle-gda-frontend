@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Box, Button, Image, IconButton, HStack, useToast } from "@chakra-ui/react";
+import { Box, Button, Image, IconButton, useToast } from "@chakra-ui/react";
 import { ICONS } from "../../icons";
 import { PhotoCapture } from "./PhotoCapture";
 
@@ -90,6 +90,8 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
                         aria-label="Remover imagem"
                         size="sm"
                         colorScheme="danger"
+                        variant="outline"
+                        bg="white"
                         position="absolute"
                         top={-2}
                         right={-2}
@@ -104,18 +106,19 @@ const ImageUpload = ({ onFileSelect, onImageCapture, currentImage }) => {
                 </div>
             )}
 
-            <HStack spacing={2} mt={2}>
+            <div className="flex flex-col sm:flex-row gap-2 mt-2">
                 <Button
                     leftIcon={<ICONS.foto aria-hidden="true" />}
                     onClick={openFileSelector}
                     colorScheme="brand"
                     variant="outline"
+                    className="w-full sm:w-auto"
                     size="sm"
                 >
                     Selecionar Arquivo
                 </Button>
                 <PhotoCapture onImageCapture={handleImageCapture} showImportFromSystem={false} />
-            </HStack>
+            </div>
         </div>
     );
 };

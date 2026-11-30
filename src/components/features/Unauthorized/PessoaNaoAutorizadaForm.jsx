@@ -74,30 +74,27 @@ export const PessoaNaoAutorizadaForm = ({
     return (
         <form onSubmit={handleSubmit}>
             <VStack spacing={4} align="stretch">
-                <FormControl isRequired>
-                    <FormLabel>Nome Completo</FormLabel>
-                    <InputField
-                        id="nome"
-                        icon="nome"
-                        name="nome"
-                        defaultValue={toEdit?.nome}
-                        required
-                    />
-                </FormControl>
-                <FormControl isRequired>
-                    <FormLabel>CPF</FormLabel>
-                    <InputField
-                        id="CPF"
-                        icon="documento"
-                        name="CPF"
-                        mask="999.999.999-99"
-                        defaultValue={toEdit?.CPF}
-                        required
-                    />
-                </FormControl>
+                <InputField
+                    id="nome"
+                    name="nome"
+                    label="Nome Completo"
+                    icon="nome"
+                    defaultValue={toEdit?.nome}
+                    required
+                />
+                <InputField
+                    id="CPF"
+                    name="CPF"
+                    label="CPF"
+                    icon="documento"
+                    mask="999.999.999-99"
+                    defaultValue={toEdit?.CPF}
+                    required
+                />
                 <FormControl>
                     <FormLabel>Observação</FormLabel>
                     <Textarea
+                        borderColor="gray.500"
                         name="observacao"
                         placeholder="Motivo da restrição, observações importantes..."
                         rows={4}

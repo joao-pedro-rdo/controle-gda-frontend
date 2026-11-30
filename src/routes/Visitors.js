@@ -17,9 +17,9 @@ const Visitors = () => {
             <Navbar />
             <PageHeader icon="visitante" title="Registro de Visitantes" subtitle="Preencha os dados para registrar a entrada de um visitante." />
 
-            <div className="flex flex-col lg:flex-row">
+            <div className="flex flex-col md:flex-row md:items-start">
                 <UnauthorizedPanel />
-                <div className="flex-1 lg:ml-80">
+                <div className="flex-1 min-w-0">
                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                         <VisitorForm />
                     </div>

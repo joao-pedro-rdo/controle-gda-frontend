@@ -64,7 +64,7 @@ const UnauthorizedPanel = () => {
     }
 
     return (
-        <div className="order-2 lg:order-none w-full lg:w-80 bg-gray-100 border-t-2 lg:border-t-0 lg:border-r-2 border-gray-300 p-4 overflow-y-auto lg:fixed lg:left-0 lg:top-20 lg:bottom-0 z-10">
+        <div className="w-full max-h-64 md:w-72 lg:w-80 md:max-h-screen shrink-0 md:sticky md:top-0 md:self-start bg-gray-100 border-b-2 md:border-b-0 md:border-r-2 border-gray-300 p-4 overflow-y-auto">
             <div className="space-y-3">
                 <Badge
                     fontSize="1rem"
@@ -102,7 +102,7 @@ const UnauthorizedPanel = () => {
                 {loading ? (
                     <p className="text-center">Carregando...</p>
                 ) : (
-                    <div className="space-y-2 max-h-[calc(100vh-250px)] overflow-y-auto">
+                    <div className="space-y-2">
                         {filteredPessoas.map((pessoa) => (
                             <div key={pessoa.id} className="p-3 bg-white border border-danger-200 rounded-md shadow-sm">
                                 <div className="flex space-x-3">
