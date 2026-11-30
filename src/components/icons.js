@@ -1,7 +1,7 @@
 // Único lugar que importa react-icons: cada conceito tem sempre o mesmo ícone.
 import {
     FaArrowLeft, FaBan, FaBarcode, FaBars, FaCalendarAlt, FaCalendarDay, FaCamera, FaCar,
-    FaCheck, FaCheckCircle, FaClock, FaCog, FaEdit, FaExchangeAlt, FaExclamationTriangle,
+    FaCheck, FaCheckCircle, FaChevronDown, FaClock, FaCog, FaEdit, FaExchangeAlt, FaExclamationTriangle,
     FaExternalLinkAlt, FaFileAlt, FaAddressCard, FaFileExport, FaFileImport, FaTimesCircle, FaUserSlash, FaHome, FaIdCard,
     FaImage, FaInbox, FaInfoCircle, FaMapMarkerAlt, FaPhone, FaPlus, FaPowerOff,
     FaPrint, FaQrcode, FaRedo, FaSave, FaSearch, FaShieldAlt, FaSignInAlt,
@@ -60,6 +60,7 @@ export const ICONS = {
     semDono: FaUserSlash,
     vazio: FaInbox,
     menu: FaBars,
+    chevron: FaChevronDown,
     abrir: FaExternalLinkAlt,
     info: FaInfoCircle,
 };

@@ -1,141 +1,137 @@
-import { useAuth } from "../../context/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Box,
-  Button,
-  Flex,
-  Text,
-  Menu,
-  MenuButton,
-  MenuList,
-  MenuItem,
+  Drawer,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerOverlay,
+  IconButton,
   Icon,
   useDisclosure,
   useMediaQuery,
-  Drawer,
-  DrawerBody,
-  DrawerOverlay,
-  DrawerContent,
-  DrawerCloseButton,
 } from "@chakra-ui/react";
-import {
-  FaUsers,
-  FaCar,
-  FaClipboardList,
-  FaUserShield,
-  FaCalendarAlt,
-  FaFileAlt,
-  FaHome,
-  FaKey,
-  FaSignOutAlt,
-  FaChevronDown,
-  FaCog, // 🔧 Ícone de Configurações
-} from "react-icons/fa";
-import styled from "styled-components";
-import InsidePopup from "./InsidePopup";
-import { useState } from "react";
-import { NavButtons } from "./navButtons";
+import { useAuth } from "../../context/AuthContext";
 import { branding } from "../../config/branding";
+import { ICONS } from "../icons";
+import InsidePopup from "./InsidePopup";
+import { navMenu } from "./menu";
+import { HeaderButton, INSIDE_BUTTONS, NavLinks } from "./navButtons";
 
 const Navbar = () => {
   const auth = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [insideKind, setInsideKind] = useState(null);
+  const [isMobile] = useMediaQuery("(max-width: 800px)");
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
+  const { user } = auth;
   const handleLogout = () => {
     auth.logout(() => navigate("/login", { replace: true }));
   };
 
-  const [isMd] = useMediaQuery("(min-width: 800px)");
-  const { isOpen, onOpen, onClose } = useDisclosure();
+  const items = navMenu(user);
+  // No posto da Guarda o logout fica no menu; nos demais, na primeira linha.
+  const logout = user.station
+    ? { label: "Entrar com usuário", icon: "entrarUsuario" }
+    : { label: "Sair", icon: "logout" };
+
+  // Na gaveta, escolher um link ou ação fecha a gaveta antes de agir.
+  const openInside = (kind) => {
+    onClose();
+    setInsideKind(kind);
+  };
+
+  const insideButtons = (stacked) =>
+    INSIDE_BUTTONS.map(([kind, icon, label]) => (
+      <HeaderButton key={kind} icon={icon} stacked={stacked} onClick={() => openInside(kind)}>
+        {label}
+      </HeaderButton>
+    ));
+
+  const logoutButton = (stacked) => (
+    <HeaderButton
+      icon={logout.icon}
+      stacked={stacked}
+      onClick={() => {
+        if (stacked) onClose();
+        handleLogout();
+      }}
+    >
+      {logout.label}
+    </HeaderButton>
+  );
 
   return (
     <>
-      <nav
-        className="flex w-auto justify-between p-2 shadow-md"
-        style={{ backgroundColor: "aliceblue" }}
-      >
-        <article className="flex w-60 gap-1 items-center">
-          <img src={branding.logo} alt="logo" width="50px" height="40px" />
-          <Text fontSize="sm">
-            Bem vindo - Perfil: <strong>{auth.user.role}</strong>
-            {auth.user.station && " (posto da Guarda)"}
-          </Text>
-        </article>
-
-        {isMd ? (
-          <Flex alignItems="center" gap={2} flexWrap="wrap">
-            <NavButtons
-              auth={auth}
-              handleLogout={handleLogout}
-              onInsideOpen={setInsideKind}
+      <header className="bg-white shadow-md print:hidden">
+        <div className="flex items-center justify-between gap-3 px-3 py-2">
+          <Link to="/" className="flex min-w-0 items-center gap-2 text-brand-600">
+            <img
+              src={branding.logo}
+              alt={`Logo ${branding.title}`}
+              className="h-10 w-auto shrink-0"
             />
-          </Flex>
-        ) : (
-          <>
-            <button variant="ghost" onClick={onOpen}>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                height="24px"
-                viewBox="0 -960 960 960"
-                width="24px"
-                fill="#36454F"
-              >
-                <path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z" />
-              </svg>
-            </button>
-            <Drawer placement="left" onClose={onClose} isOpen={isOpen}>
-              <DrawerOverlay />
-              <DrawerContent>
-                <DrawerCloseButton />
-                <DrawerBody>
-                  <Flex direction="column" gap={3} mt={10}>
-                    <NavButtons
-                      auth={auth}
-                      handleLogout={handleLogout}
-                      onInsideOpen={setInsideKind}
-                    />
-                  </Flex>
-                </DrawerBody>
-              </DrawerContent>
-            </Drawer>
-          </>
+            <span className="min-w-0 break-words text-base font-bold">{branding.title}</span>
+          </Link>
+
+          {isMobile ? (
+            <IconButton
+              aria-label="Abrir menu"
+              variant="outline"
+              colorScheme="brand"
+              minW="44px"
+              minH="44px"
+              icon={<Icon as={ICONS.menu} boxSize="18px" aria-hidden="true" />}
+              onClick={onOpen}
+            />
+          ) : (
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span className="text-sm text-gray-700">
+                Perfil: <strong>{user.role}</strong>
+                {user.station && " (posto da Guarda)"}
+              </span>
+              {insideButtons(false)}
+              {!user.station && logoutButton(false)}
+            </div>
+          )}
+        </div>
+
+        {!isMobile && (
+          <nav
+            aria-label="Menu principal"
+            className="flex flex-wrap items-center gap-1 border-t border-gray-300 px-2"
+          >
+            <NavLinks items={items} pathname={pathname} />
+            {user.station && <div className="py-1">{logoutButton(false)}</div>}
+          </nav>
         )}
-      </nav>
-      <Box pt={[0, 0, "6rem"]} />
+      </header>
+
+      {isMobile && (
+        <Drawer placement="left" onClose={onClose} isOpen={isOpen}>
+          <DrawerOverlay />
+          <DrawerContent>
+            <DrawerCloseButton />
+            <DrawerBody>
+              <p className="mt-10 mb-3 text-sm text-gray-700">
+                Perfil: <strong>{user.role}</strong>
+                {user.station && " (posto da Guarda)"}
+              </p>
+              <nav aria-label="Menu principal" className="flex flex-col gap-2">
+                <NavLinks items={items} pathname={pathname} stacked onNavigate={onClose} />
+                {insideButtons(true)}
+                {logoutButton(true)}
+              </nav>
+            </DrawerBody>
+          </DrawerContent>
+        </Drawer>
+      )}
 
       <InsidePopup kind={insideKind} onClose={() => setInsideKind(null)} />
     </>
   );
 };
-
-// const NavBar = styled.nav`
-//   display: flex;
-//   align-items: center;
-//   padding: 0.8rem;
-//   justify-content: space-between;
-//   background-color: aliceblue;
-//   font-size: 1rem;
-//   z-index: 1000;
-//   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-//   @media (min-width: 500px) {
-//     width: 100%;
-//     height: 5rem;
-//     position: fixed;
-//     top: 0;
-//   }
-
-//   @media (max-width: 768px) {
-//     flex-direction: column;
-//     gap: 0.5rem;
-//     height: auto;
-//     padding: 0.5rem;
-//   }
-
-//   @media print {
-//     display: none;
-//   }
-// `;
 
 export default Navbar;

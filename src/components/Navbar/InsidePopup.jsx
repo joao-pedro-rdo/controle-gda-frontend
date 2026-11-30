@@ -105,7 +105,7 @@ const InsidePopup = ({ kind, onClose }) => {
         }
         return (
             <span className="inline-flex gap-2">
-                <Button size="xs" colorScheme="red" onClick={() => closeRecord(row)}>
+                <Button size="xs" colorScheme="danger" onClick={() => closeRecord(row)}>
                     Confirmar
                 </Button>
                 <Button size="xs" onClick={() => setConfirming(null)}>
@@ -118,7 +118,7 @@ const InsidePopup = ({ kind, onClose }) => {
     const since = (row) => (
         <>
             <div className="whitespace-nowrap">{format(new Date(row.time), "dd/MM/yyyy HH:mm")}</div>
-            <Badge colorScheme={isOverdue(row.time) ? "orange" : "green"}>há {insideFor(row.time)}</Badge>
+            <Badge colorScheme={isOverdue(row.time) ? "warning" : "success"}>há {insideFor(row.time)}</Badge>
         </>
     );
 
@@ -137,13 +137,13 @@ const InsidePopup = ({ kind, onClose }) => {
                             Atualizar
                         </Button>
                     </div>
-                    {error && <p className="text-red-600 py-4 text-center">{error}</p>}
+                    {error && <p className="text-danger-600 py-4 text-center">{error}</p>}
                     {!loading && !error && shown.length === 0 && (
                         <p className="text-gray-600 py-4 text-center">Nenhum registro dentro da OM</p>
                     )}
                     {shown.length > 0 && (
                         <div className="overflow-x-auto">
-                            <Table size="sm">
+                            <Table size="sm" className="tabela-cartoes">
                                 <Thead>
                                     {kind === "militares" ? (
                                         <Tr>
@@ -167,26 +167,26 @@ const InsidePopup = ({ kind, onClose }) => {
                                     {shown.map((row) =>
                                         kind === "militares" ? (
                                             <Tr key={row.id}>
-                                                <Td>
+                                                <Td data-label="Foto">
                                                     <VisitorImage imagePath={row.imagePath} alt={row.name} boxSize="48px" />
                                                 </Td>
-                                                <Td fontWeight="bold">{row.name}</Td>
-                                                <Td>{row.section}</Td>
-                                                <Td>{since(row)}</Td>
+                                                <Td data-label="Militar" fontWeight="bold">{row.name}</Td>
+                                                <Td data-label="Seção">{row.section}</Td>
+                                                <Td data-label="Entrada">{since(row)}</Td>
                                                 <Td textAlign="right">{action(row)}</Td>
                                             </Tr>
                                         ) : (
                                             <Tr key={row.id ?? `v-${row.licensePlate}-${row.time}`}>
-                                                <Td fontWeight="bold">{row.licensePlate}</Td>
-                                                <Td>
+                                                <Td data-label="Placa" fontWeight="bold">{row.licensePlate}</Td>
+                                                <Td data-label="Veículo">
                                                     {row.carModel} - {row.color}
                                                 </Td>
-                                                <Td>
+                                                <Td data-label="Dono">
                                                     <div>{row.ownerName || "Sem dono"}</div>
                                                     <Badge>{OWNER_LABELS[row.source] || row.source}</Badge>{" "}
-                                                    {row.ownerInside === false && <Badge colorScheme="blue">Dono fora</Badge>}
+                                                    {row.ownerInside === false && <Badge colorScheme="brand">Dono fora</Badge>}
                                                 </Td>
-                                                <Td>{since(row)}</Td>
+                                                <Td data-label="Entrada">{since(row)}</Td>
                                                 <Td textAlign="right">{action(row)}</Td>
                                             </Tr>
                                         )
