@@ -1,10 +1,11 @@
 import { useDestinations } from "../../../hooks/useDestinations";
+import FieldLabel from "../../FieldLabel";
 import { FIELD_CLASS } from "../../fieldClass";
 
 // Dropdown com as seções cadastradas em Configurações (mesma lista dos
 // destinos de visitante). Um valor antigo fora da lista continua aparecendo
 // para não ser apagado ao editar.
-const DestinationSelect = ({ id = "section", name = "section", label = "Seção", defaultValue = "", required = false, className = "" }) => {
+const DestinationSelect = ({ id = "section", name = "section", label = "Seção", defaultValue = "", required = false, requiredMark = false, className = "" }) => {
     const { destinations, loading } = useDestinations();
     const options =
         defaultValue && !destinations.includes(defaultValue)
@@ -13,7 +14,7 @@ const DestinationSelect = ({ id = "section", name = "section", label = "Seção"
 
     return (
         <div className={className}>
-            <label htmlFor={id} className="block text-sm font-medium text-gray-700">{label}</label>
+            <FieldLabel htmlFor={id} requiredMark={requiredMark}>{label}</FieldLabel>
             <select
                 // remonta quando a lista chega, para o defaultValue ser aplicado
                 key={loading ? "loading" : "ready"}

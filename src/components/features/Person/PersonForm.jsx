@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Checkbox, useToast } from "@chakra-ui/react";
 import client from "../../../services/client";
+import FieldLabel from "../../FieldLabel";
 import { FIELD_CLASS } from "../../fieldClass";
 import { ICONS } from "../../icons";
-import FormSection from "../Visitor/FormSection";
+import { ACTIONS_SPACE, FormActions, FormLayout, FormSection, Span } from "../Form/FormLayout";
 import ImageCapture from "../Visitor/ImageCapture";
 import InputField from "../Visitor/InputField";
 import ColorSelect from "../Form/ColorSelect";
@@ -14,6 +15,7 @@ import PersonVehicles from "./PersonVehicles";
 import { PERSON_KINDS } from "./personKinds";
 import { downloadQr } from "../../../utils/qr";
 import { apiErrorMessage, digitsOnly, formatCpf, validateFields } from "../../../utils/validation";
+import { useGoBack } from "../../../hooks/useGoBack";
 
 const VEHICLE_RULES = {
     vehiclePlate: ["Placa", "plate", true],
@@ -27,6 +29,7 @@ const selectClass = `mt-1 ${FIELD_CLASS}`;
 const PersonForm = ({ kind, id }) => {
     const config = PERSON_KINDS[kind];
     const navigate = useNavigate();
+    const goBack = useGoBack(config.listPath);
     const toast = useToast();
     const [person, setPerson] = useState(null);
     const [loadError, setLoadError] = useState(null);
@@ -38,9 +41,8 @@ const PersonForm = ({ kind, id }) => {
     const isEdit = Boolean(id);
 
     const notify = useCallback(
-        (status, title, description) =>
-            toast({ status, title, description, duration: status === "error" ? 7000 : 3000, isClosable: true }),
-        [toast]
+        (status, title, description) => toast({ status, title, description, duration: status === "error" ? 7000 : 3000, isClosable: true }),
+        [toast],
     );
 
     const load = useCallback(async () => {
@@ -133,7 +135,7 @@ const PersonForm = ({ kind, id }) => {
     const photo = removeImage ? null : value.imagePath;
 
     return (
-        <div className="space-y-6">
+        <div className={`space-y-4 ${ACTIONS_SPACE}`}>
             {isEdit && !value.active && (
                 <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4 flex items-center gap-2">
                     <ICONS.aviso aria-hidden="true" className="shrink-0" />
@@ -147,132 +149,197 @@ const PersonForm = ({ kind, id }) => {
                 </p>
             )}
 
-            <form
-                key={`${value.id ?? "novo"}-${pgs.length}-${value.updatedAt ?? ""}`}
-                onSubmit={handleSubmit}
-                noValidate
-                className="bg-white shadow-sm border border-gray-200 rounded-lg p-6"
-            >
-                <FormSection title="Dados Pessoais" icon="nome">
-                    {kind === "militar" && (
-                        <>
-                            <div>
-                                <label htmlFor="pg" className="block text-sm font-medium text-gray-700">P/G</label>
-                                <select id="pg" name="pg" defaultValue={value.pg || ""} className={selectClass}>
-                                    <option value="">Selecione...</option>
-                                    {pgs.map((pg) => (
-                                        <option key={pg} value={pg}>{pg}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <InputField id="warName" name="warName" label="Nome de Guerra" icon="nome" maxLength="100" defaultValue={value.warName} />
-                        </>
-                    )}
-                    <InputField
-                        id="completeName"
-                        name="completeName"
-                        label="Nome Completo"
-                        icon="nome"
-                        maxLength="150"
-                        defaultValue={value.completeName}
-                        className="md:col-span-2"
-                    />
-                    <InputField
-                        id="CPF"
-                        name="CPF"
-                        label="CPF"
-                        icon="documento"
-                        mask="999.999.999-99"
-                        inputMode="numeric"
-                        placeholder="000.000.000-00"
-                        defaultValue={formatCpf(value.CPF)}
-                    />
-                    <InputField
-                        id="driverLicense"
-                        name="driverLicense"
-                        icon="documento"
-                        label={withVehicle || value.vehicles?.length > 0 ? "CNH (obrigatória com veículo)" : "CNH"}
-                        mask="99999999999"
-                        maskChar={null}
-                        inputMode="numeric"
-                        placeholder="11 dígitos"
-                        defaultValue={value.driverLicense || ""}
-                    />
-                    <InputField
-                        id="phoneNumber"
-                        name="phoneNumber"
-                        label="Telefone"
-                        icon="telefone"
-                        maxLength="30"
-                        inputMode="tel"
-                        placeholder="(11) 99999-9999"
-                        defaultValue={value.phoneNumber || ""}
-                    />
-                    {kind === "militar" ? (
-                        <>
-                            <InputField id="company" name="company" label="Esquadrão" maxLength="10" defaultValue={value.company || ""} />
-                            <DestinationSelect label="Seção de Lotação" defaultValue={value.section || ""} />
-                        </>
-                    ) : (
-                        <InputField id="local" name="local" label="Local" icon="destino" maxLength="100" defaultValue={value.local || ""} />
-                    )}
-                </FormSection>
-
-                <FormSection title="Foto" icon="foto">
-                    {photo && !image && (
-                        <div className="flex flex-col items-center gap-2">
-                            <VisitorImage key={photo} imagePath={photo} alt={`Foto de ${value.completeName}`} boxSize="192px" />
-                            <Button size="sm" colorScheme="danger" variant="outline" leftIcon={<ICONS.excluir aria-hidden="true" />} onClick={() => setRemoveImage(true)}>
-                                Remover foto atual
+            <form key={`${value.id ?? "novo"}-${pgs.length}-${value.updatedAt ?? ""}`} onSubmit={handleSubmit} noValidate>
+                <FormLayout
+                    aside={
+                        <FormSection title="Foto" icon="foto">
+                            {photo && !image && (
+                                <div className="col-span-12 flex flex-col items-center gap-2">
+                                    <VisitorImage key={photo} imagePath={photo} alt={`Foto de ${value.completeName}`} boxSize="192px" />
+                                    <Button
+                                        size="sm"
+                                        colorScheme="danger"
+                                        variant="outline"
+                                        leftIcon={<ICONS.excluir aria-hidden="true" />}
+                                        onClick={() => setRemoveImage(true)}
+                                    >
+                                        Remover foto atual
+                                    </Button>
+                                </div>
+                            )}
+                            <Span>
+                                <ImageCapture onImageCapture={setImage} showImportFromSystem={false} />
+                            </Span>
+                        </FormSection>
+                    }
+                    actions={
+                        <FormActions
+                            onCancel={goBack}
+                            isDisabled={saving}
+                            extra={
+                                isEdit &&
+                                value.CPF && (
+                                    <Button
+                                        colorScheme="brand"
+                                        variant="outline"
+                                        leftIcon={<ICONS.qr aria-hidden="true" />}
+                                        className="w-full"
+                                        onClick={() => downloadQr(kind, value.CPF, `${config.label(value)}_${value.CPF}`)}
+                                    >
+                                        Baixar QR do crachá
+                                    </Button>
+                                )
+                            }
+                        >
+                            <Button
+                                type="submit"
+                                colorScheme="brand"
+                                leftIcon={<ICONS.salvar aria-hidden="true" />}
+                                className="flex-1 sm:flex-none"
+                                isLoading={saving}
+                                loadingText="Salvando..."
+                            >
+                                {isEdit ? "Salvar Alterações" : `Cadastrar ${config.one}`}
                             </Button>
-                        </div>
-                    )}
-                    <div className="md:col-span-2">
-                        <ImageCapture onImageCapture={setImage} showImportFromSystem={false} />
-                    </div>
-                </FormSection>
-
-                {!isEdit && (
-                    <FormSection title="Veículo" icon="veiculo">
-                        <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                            <Checkbox isChecked={withVehicle} onChange={(e) => setWithVehicle(e.target.checked)} colorScheme="brand" size="lg">
-                                Cadastrar um veículo junto
-                            </Checkbox>
-                        </div>
-                        {withVehicle && (
+                        </FormActions>
+                    }
+                >
+                    <FormSection title="Dados Pessoais" icon="nome">
+                        {kind === "militar" && (
                             <>
-                                <InputField id="vehicleModel" name="vehicleModel" label="Modelo" icon="veiculo" maxLength="50" />
-                                <InputField
-                                    id="vehiclePlate"
-                                    name="vehiclePlate"
-                                    label="Placa"
-                                    icon="veiculo"
-                                    placeholder="ABC1234 ou ABC1D23"
-                                    maxLength="8"
-                                    className="uppercase"
-                                />
-                                <ColorSelect id="vehicleColor" name="vehicleColor" />
+                                <Span span={3}>
+                                    <div>
+                                        <FieldLabel htmlFor="pg" requiredMark>
+                                            P/G
+                                        </FieldLabel>
+                                        <select id="pg" name="pg" defaultValue={value.pg || ""} className={selectClass}>
+                                            <option value="">Selecione...</option>
+                                            {pgs.map((pg) => (
+                                                <option key={pg} value={pg}>
+                                                    {pg}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                </Span>
+                                <Span span={3}>
+                                    <InputField
+                                        id="warName"
+                                        name="warName"
+                                        label="Nome de Guerra"
+                                        icon="nome"
+                                        maxLength="100"
+                                        defaultValue={value.warName}
+                                        requiredMark
+                                    />
+                                </Span>
                             </>
                         )}
+                        <Span span={kind === "militar" ? 6 : 8}>
+                            <InputField
+                                id="completeName"
+                                name="completeName"
+                                label="Nome Completo"
+                                icon="nome"
+                                maxLength="150"
+                                defaultValue={value.completeName}
+                                requiredMark
+                            />
+                        </Span>
+                        <Span span={4}>
+                            <InputField
+                                id="CPF"
+                                name="CPF"
+                                label="CPF"
+                                icon="documento"
+                                mask="999.999.999-99"
+                                inputMode="numeric"
+                                placeholder="000.000.000-00"
+                                defaultValue={formatCpf(value.CPF)}
+                                requiredMark
+                            />
+                        </Span>
+                        <Span span={4}>
+                            <InputField
+                                id="driverLicense"
+                                name="driverLicense"
+                                icon="documento"
+                                label={withVehicle || value.vehicles?.length > 0 ? "CNH (obrigatória com veículo)" : "CNH"}
+                                mask="99999999999"
+                                maskChar={null}
+                                inputMode="numeric"
+                                placeholder="11 dígitos"
+                                defaultValue={value.driverLicense || ""}
+                                requiredMark={withVehicle || value.vehicles?.length > 0}
+                            />
+                        </Span>
+                        <Span span={4}>
+                            <InputField
+                                id="phoneNumber"
+                                name="phoneNumber"
+                                label="Telefone"
+                                icon="telefone"
+                                maxLength="30"
+                                inputMode="tel"
+                                placeholder="(11) 99999-9999"
+                                defaultValue={value.phoneNumber || ""}
+                            />
+                        </Span>
+                        {kind !== "militar" && (
+                            <Span span={4}>
+                                <InputField id="local" name="local" label="Local" icon="destino" maxLength="100" defaultValue={value.local || ""} />
+                            </Span>
+                        )}
                     </FormSection>
-                )}
 
-                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-3 mt-8 pt-4 border-t">
-                    {isEdit && value.CPF && (
-                        <Button
-                            colorScheme="brand"
-                            variant="outline"
-                            leftIcon={<ICONS.qr aria-hidden="true" />}
-                            className="w-full sm:w-auto"
-                            onClick={() => downloadQr(kind, value.CPF, `${config.label(value)}_${value.CPF}`)}
-                        >
-                            Baixar QR do crachá
-                        </Button>
+                    {kind === "militar" && (
+                        <FormSection title="Lotação" icon="destino">
+                            <Span span={4}>
+                                <InputField id="company" name="company" label="Esquadrão" maxLength="10" defaultValue={value.company || ""} />
+                            </Span>
+                            <Span span={8}>
+                                <DestinationSelect label="Seção de Lotação" defaultValue={value.section || ""} />
+                            </Span>
+                        </FormSection>
                     )}
-                    <Button type="submit" colorScheme="brand" leftIcon={<ICONS.salvar aria-hidden="true" />} className="w-full sm:w-auto" isLoading={saving} loadingText="Salvando...">
-                        {isEdit ? "Salvar Alterações" : `Cadastrar ${config.one}`}
-                    </Button>
-                </div>
+
+                    {!isEdit && (
+                        <FormSection
+                            title="Veículo"
+                            icon="veiculo"
+                            action={
+                                <Checkbox isChecked={withVehicle} onChange={(e) => setWithVehicle(e.target.checked)} colorScheme="brand" size="lg">
+                                    Cadastrar um veículo junto
+                                </Checkbox>
+                            }
+                        >
+                            {withVehicle ? (
+                                <>
+                                    <Span span={5}>
+                                        <InputField id="vehicleModel" name="vehicleModel" label="Modelo" icon="veiculo" maxLength="50" requiredMark />
+                                    </Span>
+                                    <Span span={3}>
+                                        <InputField
+                                            id="vehiclePlate"
+                                            name="vehiclePlate"
+                                            label="Placa"
+                                            icon="veiculo"
+                                            placeholder="ABC1234 ou ABC1D23"
+                                            maxLength="8"
+                                            className="uppercase"
+                                            requiredMark
+                                        />
+                                    </Span>
+                                    <Span span={4}>
+                                        <ColorSelect id="vehicleColor" name="vehicleColor" requiredMark />
+                                    </Span>
+                                </>
+                            ) : (
+                                <p className="col-span-12 text-sm text-gray-600">Marque a opção acima para cadastrar um veículo junto.</p>
+                            )}
+                        </FormSection>
+                    )}
+                </FormLayout>
             </form>
 
             {isEdit && <PersonVehicles kind={kind} person={value} onChanged={load} />}

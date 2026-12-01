@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { COLOR_OPTIONS } from "../../../utils/validation";
+import FieldLabel from "../../FieldLabel";
 import { FIELD_CLASS } from "../../fieldClass";
 
 const OTHER = "__outra__";
@@ -7,7 +8,7 @@ const OTHER = "__outra__";
 // Dropdown de cor com as cores mais comuns e "Outra" (campo livre).
 // O valor final vai no input oculto `name`, então funciona em forms não
 // controlados (FormData). Cor antiga fora da lista abre como "Outra".
-const ColorSelect = ({ id = "color", name = "color", label = "Cor", defaultValue = "", required = false, disabled = false }) => {
+const ColorSelect = ({ id = "color", name = "color", label = "Cor", defaultValue = "", required = false, requiredMark = false, disabled = false }) => {
     const initialInList = !defaultValue || COLOR_OPTIONS.includes(defaultValue);
     const [choice, setChoice] = useState(initialInList ? defaultValue : OTHER);
     const [other, setOther] = useState(initialInList ? "" : defaultValue);
@@ -18,7 +19,7 @@ const ColorSelect = ({ id = "color", name = "color", label = "Cor", defaultValue
 
     return (
         <div>
-            <label htmlFor={id} className="block text-sm font-medium text-gray-700">{label}</label>
+            <FieldLabel htmlFor={id} requiredMark={requiredMark}>{label}</FieldLabel>
             <select
                 id={id}
                 value={choice}

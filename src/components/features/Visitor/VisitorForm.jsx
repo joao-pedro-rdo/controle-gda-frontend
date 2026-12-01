@@ -4,12 +4,16 @@ import client from "../../../services/client";
 import { Button, Checkbox, useToast, Alert, AlertIcon, Box } from "@chakra-ui/react";
 import { ICONS } from "../../icons";
 import ImageCapture from "./ImageCapture";
+import { ACTIONS_SPACE, FormActions, FormLayout, FormSection, Span } from "../Form/FormLayout";
 import InputField from "./InputField";
 import ColorSelect from "../Form/ColorSelect";
 import DestinationSelect from "../Form/DestinationSelect";
 import { apiErrorMessage, digitsOnly, isValidCpf, validateFields } from "../../../utils/validation";
+import { findUnauthorized } from "../../../utils/unauthorized";
+import { useGoBack } from "../../../hooks/useGoBack";
 
-const VisitorForm = () => {
+// `unauthorized`: lista de não autorizados, para avisar quando o CPF digitado estiver nela.
+const VisitorForm = ({ unauthorized = [], unauthorizedError = null, onShowUnauthorized }) => {
     const navigate = useNavigate();
     const location = useLocation();
     const toast = useToast();
@@ -18,6 +22,8 @@ const VisitorForm = () => {
     const [scheduledVisitor, setScheduledVisitor] = useState(null);
     const [imageBase64, setImageBase64] = useState(null);
     const [onFoot, setOnFoot] = useState(false);
+    const [cpf, setCpf] = useState("");
+    const goBack = useGoBack("/guarda");
 
     // Autopreenchimento pela última visita com o mesmo CPF.
     const formRef = useRef(null);
@@ -31,6 +37,7 @@ const VisitorForm = () => {
         if (visitor) {
             setScheduledVisitor(visitor);
             setOnFoot(!visitor.licensePlate);
+            setCpf(visitor.idNumber || "");
         }
     }, [location.state]);
 
@@ -40,6 +47,7 @@ const VisitorForm = () => {
     // os campos ainda vazios. Tudo continua editável; a foto é sempre nova.
     const handleCpfChange = async (event) => {
         const cpf = digitsOnly(event.target.value);
+        setCpf(cpf);
         if (scheduledVisitor || cpf.length !== 11 || !isValidCpf(cpf) || cpf === lastLookupRef.current) return;
         lastLookupRef.current = cpf;
         setLookup({ status: "loading" });
@@ -74,8 +82,7 @@ const VisitorForm = () => {
         }
     };
 
-    const showError = (description) =>
-        toast({ title: "Verifique os dados", description, status: "error", duration: 6000, isClosable: true });
+    const showError = (description) => toast({ title: "Verifique os dados", description, status: "error", duration: 6000, isClosable: true });
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -149,16 +156,12 @@ const VisitorForm = () => {
         }
     };
 
+    const match = findUnauthorized(unauthorized, cpf);
+
     return (
-        <form
-            ref={formRef}
-            key={scheduledVisitor?.id ?? "new"}
-            onSubmit={handleSubmit}
-            noValidate
-            className="bg-white shadow-sm border border-gray-200 rounded-lg p-6"
-        >
+        <form ref={formRef} key={scheduledVisitor?.id ?? "new"} onSubmit={handleSubmit} noValidate className={ACTIONS_SPACE}>
             {scheduledVisitor && (
-                <Alert status="info" mb="6" rounded="md">
+                <Alert status="info" mb="4" rounded="md">
                     <AlertIcon />
                     <Box flex="1">
                         <strong>Confirmando agendamento:</strong> {scheduledVisitor.name}
@@ -167,165 +170,192 @@ const VisitorForm = () => {
                     </Box>
                 </Alert>
             )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {/* Dados Pessoais */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
-                        <ICONS.nome aria-hidden="true" className="text-brand-500" />
-                        Dados Pessoais
-                    </h2>
-                </div>
-                <div>
-                    <InputField
-                        id="idNumber"
-                        name="idNumber"
-                        label="CPF"
-                        icon="documento"
-                        mask="999.999.999-99"
-                        inputMode="numeric"
-                        defaultValue={scheduledVisitor?.idNumber}
-                        onChange={handleCpfChange}
-                        autoFocus={!scheduledVisitor}
-                        required
-                    />
-                    {lookup.status === "loading" && (
-                        <p className="mt-1 text-xs text-gray-600">Buscando visitas anteriores...</p>
-                    )}
-                    {lookup.status === "found" && (
-                        <p className="mt-1 text-xs text-success-700">
-                            Dados da última visita ({new Date(lookup.lastVisit).toLocaleDateString("pt-BR")}) preenchidos
-                            {lookup.onFoot && ", que foi a pé"}. Confira antes de salvar.
-                        </p>
-                    )}
-                    {lookup.status === "notfound" && (
-                        <p className="mt-1 text-xs text-gray-600">Primeira visita deste CPF.</p>
-                    )}
-                </div>
-                <div className="md:col-span-2">
-                    <InputField
-                        key={`name-${prefillKey}`}
-                        id="name"
-                        name="name"
-                        label="Nome Completo"
-                        icon="nome"
-                        maxLength={150}
-                        defaultValue={prefill.name ?? scheduledVisitor?.name}
-                        className="capitalize"
-                        required
-                    />
-                </div>
-                <InputField
-                    key={`phone-${prefillKey}`}
-                    id="phoneNumber"
-                    name="phoneNumber"
-                    label="Telefone"
-                    icon="telefone"
-                    mask="(99) 99999-9999"
-                    inputMode="numeric"
-                    defaultValue={prefill.phoneNumber ?? scheduledVisitor?.phoneNumber}
-                    required
-                />
-
-                {/* Dados do Veículo */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6 flex flex-wrap items-center justify-between gap-2 border-b pb-2 mb-4">
-                    <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <ICONS.veiculo aria-hidden="true" className="text-brand-500" />
-                        Dados do Veículo
-                    </h2>
-                    <Checkbox
-                        isChecked={onFoot}
-                        onChange={(event) => setOnFoot(event.target.checked)}
-                        colorScheme="brand"
-                        size="lg"
+            <FormLayout
+                aside={
+                    <FormSection title="Foto do Visitante" icon="foto" requiredMark>
+                        <Span>
+                            <ImageCapture onImageCapture={setImageBase64} />
+                        </Span>
+                    </FormSection>
+                }
+                actions={
+                    <FormActions onCancel={goBack} isDisabled={isLoading}>
+                        <Button
+                            type="submit"
+                            colorScheme="success"
+                            leftIcon={<ICONS.entrada aria-hidden="true" />}
+                            className="flex-1 sm:flex-none"
+                            isLoading={isLoading}
+                            loadingText="Salvando..."
+                        >
+                            {scheduledVisitor ? "Confirmar Entrada" : "Registrar Entrada"}
+                        </Button>
+                    </FormActions>
+                }
+            >
+                {match && (
+                    <div
+                        role="alert"
+                        className="flex flex-wrap items-center gap-3 rounded border-2 border-danger-500 bg-danger-100 text-danger-900 p-4"
                     >
-                        A pé (sem veículo)
-                    </Checkbox>
-                </div>
-                {onFoot ? (
-                    <p className="col-span-1 md:col-span-2 lg:col-span-4 text-sm text-gray-600">
-                        Visitante a pé: os dados do veículo não serão registrados.
+                        <ICONS.aviso aria-hidden="true" className="text-2xl shrink-0" />
+                        <div className="flex-1 min-w-[12rem]">
+                            <p className="font-bold">CPF na lista de não autorizados</p>
+                            <p>
+                                {match.nome}
+                                {match.observacao && `: ${match.observacao}`}
+                            </p>
+                        </div>
+                        <Button
+                            colorScheme="danger"
+                            className="w-full sm:w-auto"
+                            leftIcon={<ICONS.bloqueado aria-hidden="true" />}
+                            onClick={() => onShowUnauthorized?.(match.CPF)}
+                        >
+                            Ver na lista
+                        </Button>
+                    </div>
+                )}
+                {unauthorizedError && (
+                    <p role="alert" className="flex items-center gap-2 rounded border border-warning-400 bg-warning-100 text-warning-900 p-4">
+                        <ICONS.aviso aria-hidden="true" className="shrink-0" />A lista de não autorizados não carregou: este CPF não está sendo
+                        conferido.
                     </p>
-                ) : (
-                    <>
-                        <InputField
-                            key={`model-${prefillKey}`}
-                            id="carModel"
-                            name="carModel"
-                            label="Modelo"
-                            icon="veiculo"
-                            maxLength={50}
-                            defaultValue={prefill.carModel ?? scheduledVisitor?.carModel}
-                            required
-                        />
-                        <InputField
-                            key={`plate-${prefillKey}`}
-                            id="licensePlate"
-                            name="licensePlate"
-                            label="Placa"
-                            icon="veiculo"
-                            maxLength={8}
-                            placeholder="ABC1D23"
-                            defaultValue={prefill.licensePlate ?? scheduledVisitor?.licensePlate}
-                            className="uppercase"
-                            required
-                        />
-                        <ColorSelect
-                            key={`color-${prefillKey}`}
-                            defaultValue={prefill.color ?? scheduledVisitor?.color}
-                            required
-                        />
-                    </>
                 )}
 
-                {/* Dados do Destino */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
-                        <ICONS.destino aria-hidden="true" className="text-brand-500" />
-                        Dados do Destino
-                    </h2>
-                </div>
-                <InputField
-                    id="contactPerson"
-                    name="contactPerson"
-                    label="Contato"
-                    icon="contato"
-                    maxLength={100}
-                    defaultValue={scheduledVisitor?.contactPerson}
-                    required
-                />
-                {/* Seções cadastradas pela S2; um destino antigo do agendamento continua aparecendo. */}
-                <DestinationSelect
-                    id="target"
-                    name="target"
-                    label="Seção de Destino"
-                    required
-                    defaultValue={scheduledVisitor?.target || ""}
-                    className="md:col-span-2"
-                />
+                <FormSection title="Dados Pessoais" icon="nome">
+                    <Span span={3}>
+                        <InputField
+                            id="idNumber"
+                            name="idNumber"
+                            label="CPF"
+                            icon="documento"
+                            mask="999.999.999-99"
+                            inputMode="numeric"
+                            defaultValue={scheduledVisitor?.idNumber}
+                            onChange={handleCpfChange}
+                            autoFocus={!scheduledVisitor}
+                            required
+                            requiredMark
+                        />
+                        {lookup.status === "loading" && <p className="mt-1 text-xs text-gray-600">Buscando visitas anteriores...</p>}
+                        {lookup.status === "found" && (
+                            <p className="mt-1 text-xs text-success-700">
+                                Dados da última visita ({new Date(lookup.lastVisit).toLocaleDateString("pt-BR")}) preenchidos
+                                {lookup.onFoot && ", que foi a pé"}. Confira antes de salvar.
+                            </p>
+                        )}
+                        {lookup.status === "notfound" && <p className="mt-1 text-xs text-gray-600">Primeira visita deste CPF.</p>}
+                    </Span>
+                    <Span span={6}>
+                        <InputField
+                            key={`name-${prefillKey}`}
+                            id="name"
+                            name="name"
+                            label="Nome Completo"
+                            icon="nome"
+                            maxLength={150}
+                            defaultValue={prefill.name ?? scheduledVisitor?.name}
+                            className="capitalize"
+                            required
+                            requiredMark
+                        />
+                    </Span>
+                    <Span span={3}>
+                        <InputField
+                            key={`phone-${prefillKey}`}
+                            id="phoneNumber"
+                            name="phoneNumber"
+                            label="Telefone"
+                            icon="telefone"
+                            mask="(99) 99999-9999"
+                            inputMode="numeric"
+                            defaultValue={prefill.phoneNumber ?? scheduledVisitor?.phoneNumber}
+                            required
+                            requiredMark
+                        />
+                    </Span>
+                </FormSection>
 
-                {/* Captura de Imagem */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4 mt-6">
-                    <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
-                        <ICONS.foto aria-hidden="true" className="text-brand-500" />
-                        Foto do Visitante
-                    </h2>
-                    <ImageCapture onImageCapture={setImageBase64} />
-                </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end mt-8 pt-4 border-t">
-                <Button
-                    type="submit"
-                    colorScheme="success"
-                    leftIcon={<ICONS.entrada aria-hidden="true" />}
-                    className="w-full sm:w-auto"
-                    isLoading={isLoading}
-                    loadingText="Salvando..."
+                <FormSection
+                    title="Dados do Veículo"
+                    icon="veiculo"
+                    action={
+                        <Checkbox isChecked={onFoot} onChange={(event) => setOnFoot(event.target.checked)} colorScheme="brand" size="lg">
+                            A pé (sem veículo)
+                        </Checkbox>
+                    }
                 >
-                    {scheduledVisitor ? "Confirmar Entrada" : "Registrar Entrada"}
-                </Button>
-            </div>
+                    {onFoot ? (
+                        <p className="col-span-12 text-sm text-gray-600">Visitante a pé: os dados do veículo não serão registrados.</p>
+                    ) : (
+                        <>
+                            <Span span={5}>
+                                <InputField
+                                    key={`model-${prefillKey}`}
+                                    id="carModel"
+                                    name="carModel"
+                                    label="Modelo"
+                                    icon="veiculo"
+                                    maxLength={50}
+                                    defaultValue={prefill.carModel ?? scheduledVisitor?.carModel}
+                                    required
+                                    requiredMark
+                                />
+                            </Span>
+                            <Span span={3}>
+                                <InputField
+                                    key={`plate-${prefillKey}`}
+                                    id="licensePlate"
+                                    name="licensePlate"
+                                    label="Placa"
+                                    icon="veiculo"
+                                    maxLength={8}
+                                    placeholder="ABC1D23"
+                                    defaultValue={prefill.licensePlate ?? scheduledVisitor?.licensePlate}
+                                    className="uppercase"
+                                    required
+                                    requiredMark
+                                />
+                            </Span>
+                            <Span span={4}>
+                                <ColorSelect
+                                    key={`color-${prefillKey}`}
+                                    defaultValue={prefill.color ?? scheduledVisitor?.color}
+                                    required
+                                    requiredMark
+                                />
+                            </Span>
+                        </>
+                    )}
+                </FormSection>
+
+                <FormSection title="Dados do Destino" icon="destino">
+                    <Span span={6}>
+                        <InputField
+                            id="contactPerson"
+                            name="contactPerson"
+                            label="Contato"
+                            icon="contato"
+                            maxLength={100}
+                            defaultValue={scheduledVisitor?.contactPerson}
+                            required
+                            requiredMark
+                        />
+                    </Span>
+                    {/* Seções cadastradas pela S2; um destino antigo do agendamento continua aparecendo. */}
+                    <Span span={6}>
+                        <DestinationSelect
+                            id="target"
+                            name="target"
+                            label="Seção de Destino"
+                            required
+                            defaultValue={scheduledVisitor?.target || ""}
+                            requiredMark
+                        />
+                    </Span>
+                </FormSection>
+            </FormLayout>
         </form>
     );
 };

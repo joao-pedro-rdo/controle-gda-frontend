@@ -1,4 +1,5 @@
 import InputMask from "react-input-mask";
+import FieldLabel from "../../FieldLabel";
 import { FIELD_CLASS } from "../../fieldClass";
 import { ICONS } from "../../icons";
 
@@ -25,10 +26,7 @@ const InputField = ({
 
     return (
         <div>
-            <label htmlFor={id} className="block text-sm font-medium text-gray-700">
-                {label}
-                {requiredMark && <span aria-hidden="true" className="ml-1 text-danger-600">*</span>}
-            </label>
+            <FieldLabel htmlFor={id} requiredMark={requiredMark}>{label}</FieldLabel>
             <div className="relative mt-1">
                 <InputComponent
                     type={type}

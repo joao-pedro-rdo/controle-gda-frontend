@@ -29,7 +29,7 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
         // Configuramos para capturar a imagem em alta qualidade
         const imageSrc = webcamRef.current.getScreenshot({
             width: 1280,
-            height: 720
+            height: 720,
         });
         handleCaptureOrSelect(imageSrc);
     };
@@ -46,21 +46,21 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                 onImageCapture(response.data.imageBase64);
 
                 toast({
-                    title: "Foto importada",
-                    description: "Foto do sistema de vigilância importada com sucesso",
-                    status: "success",
+                    title: 'Foto importada',
+                    description: 'Foto do sistema de vigilância importada com sucesso',
+                    status: 'success',
                     duration: 3000,
                     isClosable: true,
                 });
             } else {
-                throw new Error("Imagem não disponível");
+                throw new Error('Imagem não disponível');
             }
         } catch (error) {
-            console.error("Erro ao importar imagem:", error);
+            console.error('Erro ao importar imagem:', error);
             toast({
-                title: "Erro",
-                description: "Não foi possível importar a foto do sistema de vigilância",
-                status: "error",
+                title: 'Erro',
+                description: 'Não foi possível importar a foto do sistema de vigilância',
+                status: 'error',
                 duration: 5000,
                 isClosable: true,
             });
@@ -73,8 +73,8 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
     const videoConstraints = {
         width: { ideal: 1920 },
         height: { ideal: 1080 },
-        facingMode: "user",
-        aspectRatio: 4 / 3
+        facingMode: 'user',
+        aspectRatio: 4 / 3,
     };
 
     // Atualize a função onImageCapture para passar o preview (base64)
@@ -89,18 +89,12 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
             {/* Área de preview da imagem */}
             {preview ? (
                 <div className="mb-3 flex justify-center">
-                    <img
-                        src={preview}
-                        alt="Foto preview"
-                        className="w-48 h-64 object-cover rounded-md"
-                    />
+                    <img src={preview} alt="Foto preview" className="w-48 h-64 object-cover rounded-md" />
                 </div>
             ) : showCamera ? (
                 <div className="mb-3 relative">
                     {/* Modal da câmera com tamanho aumentado */}
-                    <div
-                        className="border-2 border-dashed border-gray-500 rounded-md p-2 flex flex-col items-center w-full max-w-lg mx-auto"
-                    >
+                    <div className="border-2 border-dashed border-gray-500 rounded-md p-2 flex flex-col items-center w-full max-w-lg mx-auto">
                         <Webcam
                             audio={false}
                             ref={webcamRef}
@@ -131,44 +125,43 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                     </div>
                 </div>
             ) : (
-                <div
-                    className="mb-3 w-48 h-64 bg-gray-100 rounded-md mx-auto flex items-center justify-center text-gray-600 border border-dashed border-gray-500"
-                >
+                <div className="mb-3 w-48 h-64 bg-gray-100 rounded mx-auto flex flex-col items-center justify-center gap-2 text-gray-600 border-2 border-dashed border-gray-500">
+                    <ICONS.nome aria-hidden="true" className="text-5xl text-gray-400" />
                     <span className="text-center">Sem foto</span>
                 </div>
             )}
 
             {/* Botões para interação */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-2 mt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap xl:flex-col justify-center gap-2 mt-2">
                 {!showCamera && (
                     <>
                         <Button
                             colorScheme="brand"
+                            variant="outline"
                             leftIcon={<ICONS.camera aria-hidden="true" />}
-                            className="w-full sm:w-auto"
+                            className="w-full sm:w-auto xl:w-full"
                             onClick={() => setShowCamera(true)}
-                            size="sm"
                         >
                             Abrir Câmera
                         </Button>
                         <Button
                             colorScheme="brand"
+                            variant="outline"
                             leftIcon={<ICONS.foto aria-hidden="true" />}
-                            className="w-full sm:w-auto"
+                            className="w-full sm:w-auto xl:w-full"
                             onClick={() => fileInputRef.current.click()}
-                            size="sm"
                         >
                             Selecionar Imagem
                         </Button>
                         {showImportFromSystem && ( // Renderiza condicionalmente
                             <Button
                                 colorScheme="brand"
+                                variant="outline"
                                 leftIcon={<ICONS.foto aria-hidden="true" />}
-                                className="w-full sm:w-auto"
+                                className="w-full sm:w-auto xl:w-full"
                                 onClick={importFromSurveillance}
                                 isLoading={isLoading}
                                 loadingText="Importando..."
-                                size="sm"
                             >
                                 Importar do Sistema
                             </Button>
@@ -178,12 +171,11 @@ function ImageCapture({ onImageCapture, showImportFromSystem = true }) {
                                 colorScheme="danger"
                                 variant="outline"
                                 leftIcon={<ICONS.excluir aria-hidden="true" />}
-                                className="w-full sm:w-auto"
+                                className="w-full sm:w-auto xl:w-full"
                                 onClick={() => {
                                     setPreview(null);
                                     onImageCapture(null); // Informa ao pai que a imagem foi removida
                                 }}
-                                size="sm"
                             >
                                 Remover
                             </Button>

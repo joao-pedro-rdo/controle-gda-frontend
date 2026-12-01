@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Button, useToast } from "@chakra-ui/react";
 import client from "../../../services/client";
 import { ICONS } from "../../icons";
-import FormSection from "../Visitor/FormSection";
+import { ACTIONS_SPACE, FormActions, FormLayout, FormSection, Span } from "../Form/FormLayout";
 import InputField from "../Visitor/InputField";
 import ColorSelect from "../Form/ColorSelect";
 import OwnerPicker from "./OwnerPicker";
@@ -12,6 +12,7 @@ import { PERSON_KINDS } from "../Person/personKinds";
 import { downloadQr } from "../../../utils/qr";
 import { apiErrorMessage, validateFields } from "../../../utils/validation";
 import { OWNER_LABELS } from "../../../utils/access";
+import { useGoBack } from "../../../hooks/useGoBack";
 
 function ownerFromQuery(query) {
     const type = query.get("ownerType");
@@ -23,6 +24,7 @@ const VehicleForm = () => {
     const { id } = useParams();
     const [query] = useSearchParams();
     const navigate = useNavigate();
+    const goBack = useGoBack("/lista-veiculos");
     const toast = useToast();
     const [vehicle, setVehicle] = useState(null);
     const [loadError, setLoadError] = useState(null);
@@ -107,7 +109,7 @@ const VehicleForm = () => {
     const value = vehicle || {};
 
     return (
-        <div className="space-y-6">
+        <div className={`space-y-4 ${ACTIONS_SPACE}`}>
             {vehicle && !vehicle.active && (
                 <p className="bg-warning-100 text-warning-900 font-semibold rounded-lg p-4 flex items-center gap-2">
                     <ICONS.aviso aria-hidden="true" className="shrink-0" />
@@ -116,57 +118,91 @@ const VehicleForm = () => {
             )}
 
             {/* key remonta o form quando os dados chegam: o InputMask ignora mudanças em defaultValue */}
-            <form
-                key={value.id ?? "new"}
-                onSubmit={handleSubmit}
-                noValidate
-                className="bg-white shadow-sm border border-gray-200 rounded-lg p-6"
-            >
-                {!id && (
-                    <FormSection title="Dono" icon="usuario">
-                        <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                            <OwnerPicker value={owner} onChange={setOwner} />
-                        </div>
-                    </FormSection>
-                )}
-                <FormSection title="Dados do Veículo" icon="veiculo">
-                    <InputField id="carModel" name="carModel" label="Modelo" icon="veiculo" defaultValue={value.carModel} maxLength="50" required />
-                    <InputField
-                        id="licensePlate"
-                        name="licensePlate"
-                        label="Placa"
-                        icon="veiculo"
-                        placeholder="ABC1234 ou ABC1D23"
-                        maxLength="8"
-                        className="uppercase"
-                        defaultValue={value.licensePlate}
-                        required
-                    />
-                    <ColorSelect defaultValue={value.color} required />
-                </FormSection>
-                {id && (
-                    <p className="text-sm text-gray-600 mt-3">Trocar a placa muda o QR: baixe e cole o adesivo novo.</p>
-                )}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-3 mt-8 pt-4 border-t">
-                    {vehicle && (
-                        <Button
-                            colorScheme="brand"
-                            variant="outline"
-                            leftIcon={<ICONS.qr aria-hidden="true" />}
-                            className="w-full sm:w-auto"
-                            onClick={() => downloadQr("vehicle", vehicle.licensePlate, vehicle.licensePlate)}
+            <form key={value.id ?? "new"} onSubmit={handleSubmit} noValidate>
+                <FormLayout
+                    aside={
+                        <FormSection title="QR do adesivo" icon="info" tone="info">
+                            <p className="col-span-12 text-brand-800">
+                                {id
+                                    ? "Trocar a placa muda o QR: baixe e cole o adesivo novo."
+                                    : "O adesivo registra só o veículo. Depois de salvar, baixe o QR do adesivo na tela de edição."}
+                            </p>
+                        </FormSection>
+                    }
+                    actions={
+                        <FormActions
+                            onCancel={goBack}
+                            isDisabled={saving}
+                            extra={
+                                vehicle && (
+                                    <Button
+                                        colorScheme="brand"
+                                        variant="outline"
+                                        leftIcon={<ICONS.qr aria-hidden="true" />}
+                                        className="w-full"
+                                        onClick={() => downloadQr("vehicle", vehicle.licensePlate, vehicle.licensePlate)}
+                                    >
+                                        Baixar QR do adesivo
+                                    </Button>
+                                )
+                            }
                         >
-                            Baixar QR do adesivo
-                        </Button>
+                            <Button
+                                type="submit"
+                                colorScheme="brand"
+                                leftIcon={<ICONS.salvar aria-hidden="true" />}
+                                className="flex-1 sm:flex-none"
+                                isLoading={saving}
+                                loadingText="Salvando..."
+                            >
+                                {id ? "Salvar Alterações" : "Cadastrar Veículo"}
+                            </Button>
+                        </FormActions>
+                    }
+                >
+                    {!id && (
+                        <FormSection title="Dono" icon="usuario" requiredMark>
+                            <Span>
+                                <OwnerPicker value={owner} onChange={setOwner} />
+                            </Span>
+                        </FormSection>
                     )}
-                    <Button type="submit" colorScheme="brand" leftIcon={<ICONS.salvar aria-hidden="true" />} className="w-full sm:w-auto" isLoading={saving} loadingText="Salvando...">
-                        {id ? "Salvar Alterações" : "Cadastrar Veículo"}
-                    </Button>
-                </div>
+                    <FormSection title="Dados do Veículo" icon="veiculo">
+                        <Span span={5}>
+                            <InputField
+                                id="carModel"
+                                name="carModel"
+                                label="Modelo"
+                                icon="veiculo"
+                                defaultValue={value.carModel}
+                                maxLength="50"
+                                required
+                                requiredMark
+                            />
+                        </Span>
+                        <Span span={3}>
+                            <InputField
+                                id="licensePlate"
+                                name="licensePlate"
+                                label="Placa"
+                                icon="veiculo"
+                                placeholder="ABC1234 ou ABC1D23"
+                                maxLength="8"
+                                className="uppercase"
+                                defaultValue={value.licensePlate}
+                                required
+                                requiredMark
+                            />
+                        </Span>
+                        <Span span={4}>
+                            <ColorSelect defaultValue={value.color} required requiredMark />
+                        </Span>
+                    </FormSection>
+                </FormLayout>
             </form>
 
             {vehicle && (
-                <section className="bg-white shadow-sm border border-gray-200 rounded-lg p-6">
+                <section className="bg-white shadow-sm border border-gray-200 rounded p-5">
                     <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4 flex items-center gap-2">
                         <ICONS.usuario aria-hidden="true" className="text-brand-500" />
                         Dono
@@ -175,8 +211,7 @@ const VehicleForm = () => {
                         <span className="flex-1">
                             {vehicle.owner ? (
                                 <>
-                                    <strong>{vehicle.owner.name}</strong> ({OWNER_LABELS[vehicle.owner.type]})
-                                    {!vehicle.owner.active && " - inativo"}
+                                    <strong>{vehicle.owner.name}</strong> ({OWNER_LABELS[vehicle.owner.type]}){!vehicle.owner.active && " - inativo"}
                                 </>
                             ) : (
                                 <span className="text-danger-700 font-semibold inline-flex items-center gap-2">
@@ -188,8 +223,19 @@ const VehicleForm = () => {
                         <Button
                             variant="outline"
                             className="w-full sm:w-auto"
-                            leftIcon={changingOwner ? <ICONS.cancelar aria-hidden="true" /> : vehicle.owner ? <ICONS.transferir aria-hidden="true" /> : <ICONS.usuario aria-hidden="true" />}
-                            onClick={() => { setChangingOwner((open) => !open); setOwner(null); }}
+                            leftIcon={
+                                changingOwner ? (
+                                    <ICONS.cancelar aria-hidden="true" />
+                                ) : vehicle.owner ? (
+                                    <ICONS.transferir aria-hidden="true" />
+                                ) : (
+                                    <ICONS.usuario aria-hidden="true" />
+                                )
+                            }
+                            onClick={() => {
+                                setChangingOwner((open) => !open);
+                                setOwner(null);
+                            }}
                         >
                             {changingOwner ? "Cancelar" : vehicle.owner ? "Transferir" : "Vincular dono"}
                         </Button>
@@ -197,7 +243,14 @@ const VehicleForm = () => {
                     {changingOwner && (
                         <div className="mt-4 space-y-3">
                             <OwnerPicker value={owner} onChange={setOwner} />
-                            <Button colorScheme="brand" className="w-full sm:w-auto" leftIcon={<ICONS.confirmar aria-hidden="true" />} isDisabled={!owner} isLoading={saving} onClick={saveOwner}>
+                            <Button
+                                colorScheme="brand"
+                                className="w-full sm:w-auto"
+                                leftIcon={<ICONS.confirmar aria-hidden="true" />}
+                                isDisabled={!owner}
+                                isLoading={saving}
+                                onClick={saveOwner}
+                            >
                                 Confirmar novo dono
                             </Button>
                         </div>
