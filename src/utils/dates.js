@@ -9,6 +9,13 @@ export function localDateInput(date = new Date()) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+// Date do dia local a partir de YYYY-MM-DD. `new Date("2026-11-30")` é lido em
+// UTC e, no Brasil, cai no dia anterior.
+export function parseLocalDate(value) {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+}
+
 // HH:mm local (valor de <input type="time">).
 export function localTimeInput(date = new Date()) {
     return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
