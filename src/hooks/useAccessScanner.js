@@ -42,7 +42,8 @@ export const useAccessScanner = () => {
         setRecent((list) => [{ ...item, uid: nextKeyRef.current++ }, ...list].slice(0, MAX_RECENT));
     }, []);
 
-    // body: { kind, key } do QR ou { kind, id, medium: "manual" }
+    // body: { kind, key } do QR, { kind, id, medium: "manual" } da lista ou
+    // { kind: "vehicle", key, medium: "manual" } da placa digitada
     const register = useCallback(
         (body) => {
             const payload = { medium: "qr", ...body, mode: modeRef.current };
@@ -52,10 +53,16 @@ export const useAccessScanner = () => {
                     const { data } = await client.post("/access/scan", payload);
                     push({ ...data, at: new Date() });
                 } catch (error) {
+                    const typed = payload.kind === "vehicle" && payload.medium === "manual" && payload.key;
+                    const message = apiErrorMessage(
+                        error,
+                        `Não foi possível registrar. ${typed ? "Tente" : "Leia"} de novo.`
+                    );
                     push({
                         status: "error",
                         mode: payload.mode,
-                        message: apiErrorMessage(error, "Não foi possível registrar. Leia de novo."),
+                        // A placa à vista mostra se foi erro de digitação.
+                        message: typed ? `Placa ${typed}: ${message}` : message,
                         at: new Date(),
                     });
                 } finally {

@@ -1,10 +1,17 @@
-import { localDateInput, localDayRange, localTimeInput } from "./dates";
+import { last24Hours, localDateInput, localDayRange, localTimeInput } from "./dates";
 
 describe("dates", () => {
     it("formata data e hora no fuso local", () => {
         const date = new Date(2026, 10, 26, 23, 44);
         expect(localDateInput(date)).toBe("2026-11-26");
         expect(localTimeInput(date)).toBe("23:44");
+    });
+
+    it("últimas 24 horas à noite incluem o registro que acabou de ser feito", () => {
+        const now = new Date(2026, 10, 30, 22, 0, 40);
+        const range = last24Hours(now);
+        expect(range).toEqual({ startDate: "2026-11-29", startTime: "22:00", endDate: "2026-11-30", endTime: "22:01" });
+        expect(last24Hours(new Date(2026, 10, 30, 23, 59))).toMatchObject({ endDate: "2026-12-01", endTime: "00:00" });
     });
 
     it("intervalo do dia local inclui um horário às 23:44", () => {

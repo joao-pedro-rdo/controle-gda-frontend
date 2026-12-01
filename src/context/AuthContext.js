@@ -7,7 +7,9 @@ export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // Derivado do usuário: em estados separados, a tela era desenhada uma vez como
+  // autenticada e sem usuário, e quebrava ao sair.
+  const isAuthenticated = Boolean(user);
   const [isLoading, setIsLoading] = useState(true);
 
   // NOVA IMPLEMENTAÇÃO: Login sem localStorage
@@ -17,7 +19,6 @@ export const AuthProvider = ({ children }) => {
       const { user: userData } = response.data;
 
       setUser(userData);
-      setIsAuthenticated(true);
 
       return { success: true };
     } catch (error) {
@@ -30,16 +31,17 @@ export const AuthProvider = ({ children }) => {
   };
 
   // NOVA IMPLEMENTAÇÃO: Logout via API
-  // onDone: callback opcional executado após limpar a sessão (ex.: redirecionar)
+  // onDone: callback opcional para redirecionar, executado antes de limpar a
+  // sessão; senão o RequireAuth redireciona primeiro e o próximo login volta
+  // para a tela de quem saiu.
   const logout = async (onDone) => {
     try {
       await client.post("/logout");
     } catch (error) {
       console.error("Erro no logout:", error);
     } finally {
-      setUser(null);
-      setIsAuthenticated(false);
       if (typeof onDone === "function") onDone();
+      setUser(null);
     }
   };
 
@@ -51,14 +53,11 @@ export const AuthProvider = ({ children }) => {
 
         if (response.data.authenticated) {
           setUser(response.data.user);
-          setIsAuthenticated(true);
         } else {
           setUser(null);
-          setIsAuthenticated(false);
         }
       } catch (error) {
         setUser(null);
-        setIsAuthenticated(false);
       } finally {
         setIsLoading(false);
       }

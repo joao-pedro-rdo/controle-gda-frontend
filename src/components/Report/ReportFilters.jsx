@@ -3,6 +3,7 @@ import { Button, Radio, RadioGroup, Stack } from '@chakra-ui/react';
 import styled from 'styled-components';
 import { ICONS } from '../icons';
 import { FIELD_CLASS } from '../fieldClass';
+import { last24Hours } from '../../utils/dates';
 
 const SFormControl = styled.form`
   @media print {
@@ -20,21 +21,8 @@ const ReportFilters = ({
   filterValue = '1',
   initialDateRange, // Receber o range inicial
 }) => {
-  // Função para obter o range padrão (últimas 24 horas)
-  const getDefaultDateRange = () => {
-    const now = new Date();
-    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-
-    return {
-      startDate: yesterday.toISOString().split('T')[0],
-      startTime: now.toTimeString().slice(0, 5),
-      endDate: now.toISOString().split('T')[0],
-      endTime: now.toTimeString().slice(0, 5),
-    };
-  };
-
   // Usar o range inicial ou o padrão
-  const defaultRange = initialDateRange || getDefaultDateRange();
+  const defaultRange = initialDateRange || last24Hours();
 
   const [startDate, setStartDate] = useState(defaultRange.startDate);
   const [endDate, setEndDate] = useState(defaultRange.endDate);
@@ -63,7 +51,7 @@ const ReportFilters = ({
   };
 
   const handleReset = () => {
-    const defaultRange = getDefaultDateRange();
+    const defaultRange = last24Hours();
     setStartDate(defaultRange.startDate);
     setEndDate(defaultRange.endDate);
     setStartTime(defaultRange.startTime);

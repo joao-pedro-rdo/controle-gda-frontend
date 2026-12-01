@@ -52,6 +52,7 @@ const InsidePopup = ({ kind, onClose }) => {
     const [error, setError] = useState(null);
     const [search, setSearch] = useState("");
     const [confirming, setConfirming] = useState(null);
+    const [saving, setSaving] = useState(false);
     const config = CONFIG[kind];
     const TitleIcon = ICONS[config?.icon];
     const canClose = ["Guarda", "S2"].includes(auth.user.role);
@@ -79,9 +80,10 @@ const InsidePopup = ({ kind, onClose }) => {
     }, [load]);
 
     const closeRecord = async (row) => {
+        setSaving(true);
         try {
             await client.post(`/access/${config.target}/${row.id}/close`);
-            toast({ title: "Baixa registrada", status: "success", duration: 3000, isClosable: true });
+            toast({ title: "Saída registrada", status: "success", duration: 3000, isClosable: true });
         } catch (err) {
             toast({
                 title: "Não foi possível dar baixa",
@@ -91,6 +93,7 @@ const InsidePopup = ({ kind, onClose }) => {
                 isClosable: true,
             });
         }
+        setSaving(false);
         setConfirming(null);
         load();
     };
@@ -110,7 +113,7 @@ const InsidePopup = ({ kind, onClose }) => {
         }
         return (
             <span className="inline-flex flex-wrap gap-2">
-                <Button size="xs" colorScheme="danger" leftIcon={<ICONS.saida aria-hidden="true" />} onClick={() => closeRecord(row)}>
+                <Button size="xs" colorScheme="danger" isLoading={saving} leftIcon={<ICONS.saida aria-hidden="true" />} onClick={() => closeRecord(row)}>
                     Confirmar
                 </Button>
                 <Button size="xs" leftIcon={<ICONS.cancelar aria-hidden="true" />} onClick={() => setConfirming(null)}>

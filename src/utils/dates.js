@@ -14,6 +14,20 @@ export function localTimeInput(date = new Date()) {
     return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+// Últimas 24 horas nos campos do relatório de entradas e saídas. O fim passa
+// para o minuto seguinte: os campos não têm segundos, e o registro feito neste
+// minuto ficaria de fora.
+export function last24Hours(now = new Date()) {
+    const start = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const end = new Date(now.getTime() + 60 * 1000);
+    return {
+        startDate: localDateInput(start),
+        startTime: localTimeInput(start),
+        endDate: localDateInput(end),
+        endTime: localTimeInput(end),
+    };
+}
+
 // Início do dia local (00:00) e início do dia seguinte, como instantes ISO.
 export function localDayRange(date = new Date()) {
     const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());

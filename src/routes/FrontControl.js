@@ -6,6 +6,7 @@ import Unauthorized from "../components/Unauthorized";
 import QRCodeInput from "../components/QRCodeInput";
 import AccessModeToggle from "../components/FrontControl/AccessModeToggle";
 import PersonPicker from "../components/FrontControl/PersonPicker";
+import PlatePicker from "../components/FrontControl/PlatePicker";
 import RecentScans from "../components/FrontControl/RecentScans";
 import ScanResult from "../components/FrontControl/ScanResult";
 import ScannerModeToggle from "../components/FrontControl/ScannerModeToggle";
@@ -26,6 +27,7 @@ const FrontControl = () => {
   const { mode, setMode, recent, pending, scan, register, undo } = useAccessScanner();
   const [useCamera, setUseCamera] = useState(false);
   const [picker, setPicker] = useState(null);
+  const [platePickerOpen, setPlatePickerOpen] = useState(false);
   const [ready, setReady] = useState(true);
   const inputRef = useRef(null);
   const idleRef = useRef(null);
@@ -151,7 +153,7 @@ const FrontControl = () => {
             <p className="text-lg md:text-2xl text-center">Aguardando leitura do QR Code...</p>
           )}
 
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-center w-full sm:w-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full sm:w-auto">
             <Button
               as={Link}
               to="/visitante"
@@ -182,6 +184,16 @@ const FrontControl = () => {
             >
               Permissionário
             </Button>
+            <Button
+              variant="outline"
+              colorScheme="brand"
+              minH="44px"
+              leftIcon={<ICONS.veiculo aria-hidden="true" />}
+              className="w-full sm:w-44"
+              onClick={() => setPlatePickerOpen(true)}
+            >
+              Veículo
+            </Button>
           </div>
 
           <RecentScans items={recent} onUndo={handleUndo} canUndoItem={canUndoItem} />
@@ -194,6 +206,16 @@ const FrontControl = () => {
           onSelect={(person) => {
             register({ kind: picker, id: person.id, medium: "manual" });
             setPicker(null);
+          }}
+        />
+
+        <PlatePicker
+          isOpen={platePickerOpen}
+          mode={mode}
+          onClose={() => setPlatePickerOpen(false)}
+          onSubmit={(plate) => {
+            register({ kind: "vehicle", key: plate, medium: "manual" });
+            setPlatePickerOpen(false);
           }}
         />
       </main>

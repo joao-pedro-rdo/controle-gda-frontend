@@ -1,24 +1,12 @@
 import { useState, useEffect } from 'react';
 import client from '../services/client';
+import { last24Hours } from '../utils/dates';
 
 export const useReport = () => {
   const [dateRange, setDateRange] = useState(null);
   const [report, setReport] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  // Função para obter o range padrão (últimas 24 horas)
-  const getDefaultDateRange = () => {
-    const now = new Date();
-    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-
-    return {
-      startDate: yesterday.toISOString().split('T')[0],
-      startTime: now.toTimeString().slice(0, 5),
-      endDate: now.toISOString().split('T')[0],
-      endTime: now.toTimeString().slice(0, 5),
-    };
-  };
 
   const fetchReport = async ({ startDate, endDate, startTime, endTime }) => {
     setIsLoading(true);
@@ -51,7 +39,7 @@ export const useReport = () => {
 
   // Carregar automaticamente as últimas 24 horas ao montar o componente
   useEffect(() => {
-    const defaultRange = getDefaultDateRange();
+    const defaultRange = last24Hours();
     fetchReport(defaultRange);
   }, []); // Array vazio = executa apenas uma vez ao montar
 
@@ -62,6 +50,5 @@ export const useReport = () => {
     error,
     handleDateRangeChange,
     refetch: () => dateRange && fetchReport(dateRange),
-    getDefaultDateRange, // Exportar para usar no componente de filtros
   };
 };
