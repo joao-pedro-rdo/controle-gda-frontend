@@ -78,17 +78,16 @@ const PersonForm = ({ kind, id }) => {
         const data = Object.fromEntries(form.entries());
 
         const rules = { ...config.rules, ...(withVehicle ? VEHICLE_RULES : {}) };
-        if (withVehicle) rules.driverLicense = ["CNH", "cnh", true];
         const errors = validateFields(data, rules);
         if (errors.length > 0) {
             notify("error", "Verifique os dados", errors.join(" • "));
             return;
         }
 
-        // Máscara vazia ("___.___") não é um CPF/CNH.
+        // Máscara vazia ("___.___") não é um CPF.
         const payload = new FormData();
         Object.entries(data).forEach(([key, value]) => {
-            payload.append(key, ["CPF", "driverLicense"].includes(key) ? digitsOnly(value) : value);
+            payload.append(key, key === "CPF" ? digitsOnly(value) : value);
         });
         if (removeImage && !image) payload.append("removeImage", "true");
 
@@ -155,7 +154,7 @@ const PersonForm = ({ kind, id }) => {
                         <FormSection title="Foto" icon="foto">
                             {photo && !image && (
                                 <div className="col-span-12 flex flex-col items-center gap-2">
-                                    <VisitorImage key={photo} imagePath={photo} alt={`Foto de ${value.completeName}`} boxSize="192px" />
+                                    <VisitorImage key={photo} imagePath={photo} alt={`Foto de ${value.completeName}`} boxSize="192px" expandable />
                                     <Button
                                         size="sm"
                                         colorScheme="danger"
@@ -257,20 +256,6 @@ const PersonForm = ({ kind, id }) => {
                                 placeholder="000.000.000-00"
                                 defaultValue={formatCpf(value.CPF)}
                                 requiredMark
-                            />
-                        </Span>
-                        <Span span={4}>
-                            <InputField
-                                id="driverLicense"
-                                name="driverLicense"
-                                icon="documento"
-                                label={withVehicle || value.vehicles?.length > 0 ? "CNH (obrigatória com veículo)" : "CNH"}
-                                mask="99999999999"
-                                maskChar={null}
-                                inputMode="numeric"
-                                placeholder="11 dígitos"
-                                defaultValue={value.driverLicense || ""}
-                                requiredMark={withVehicle || value.vehicles?.length > 0}
                             />
                         </Span>
                         <Span span={4}>

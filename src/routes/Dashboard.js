@@ -136,7 +136,7 @@ const Dashboard = () => {
 
                       <div className="mt-3 flex gap-3">
                         <div className="shrink-0">
-                          <VisitorImage imagePath={el.imagePath} />
+                          <VisitorImage imagePath={el.imagePath} alt={`Foto de ${el.name}`} expandable />
                         </div>
 
                         <dl className="min-w-0 flex-1 break-words">

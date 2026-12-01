@@ -15,4 +15,6 @@ test("usa título e imagens da configuração e ignora cores", () => {
 test("sem configuração, o título padrão é Controle de Acesso", () => {
   const { branding } = require("./branding");
   expect(branding.title).toBe("Controle de Acesso");
+  expect(branding.logo).toBe("/img/logo-padrao.svg");
+  expect(branding.background).toBe("/img/fundo-padrao.svg");
 });

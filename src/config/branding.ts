@@ -19,8 +19,8 @@ declare global {
 
 const DEFAULTS: Branding = {
   title: "Controle de Acesso",
-  logo: "/img/logo.png",
-  background: "/img/bg-cover.png",
+  logo: "/img/logo-padrao.svg",
+  background: "/img/fundo-padrao.svg",
 };
 
 function readRuntimeConfig(): Readonly<Branding> {
