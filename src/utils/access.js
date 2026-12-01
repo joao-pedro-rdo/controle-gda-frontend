@@ -16,8 +16,6 @@ export function warningText(warning) {
             return "Não havia entrada registrada";
         case "CPF_PENDENTE":
             return "CPF pendente no cadastro";
-        case "CNH_PENDENTE":
-            return "CNH do dono pendente no cadastro";
         case "NAO_MIGRADO":
             return "Cadastro antigo, ainda não vinculado a um militar";
         default:

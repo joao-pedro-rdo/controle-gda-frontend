@@ -57,6 +57,7 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
             <VisitorImage
               imagePath={entry.imagePath}
               alt={`Foto de ${entry.name}`}
+          expandable
               boxSize="80px"
               className="rounded-lg"
             />
@@ -129,6 +130,7 @@ const ReportTableRow = ({ entry, mobile = false, onCancel }) => {
         <VisitorImage
           imagePath={entry.imagePath}
           alt={`Foto de ${entry.name}`}
+          expandable
           boxSize="50px"
           className="rounded-lg"
         />

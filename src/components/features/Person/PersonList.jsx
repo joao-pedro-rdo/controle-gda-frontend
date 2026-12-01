@@ -33,7 +33,7 @@ import { apiErrorMessage, digitsOnly, formatCpf } from "../../../utils/validatio
 const FILTERS = {
     active: (p) => p.active,
     inactive: (p) => !p.active,
-    pending: (p) => p.active && (!p.CPF || p.pg === null || (p.vehicles.length > 0 && !p.driverLicense)),
+    pending: (p) => p.active && (!p.CPF || p.pg === null),
     all: () => true,
 };
 
@@ -141,7 +141,7 @@ const PersonList = ({ kind }) => {
                             {shown.map((p) => (
                                 <Tr key={p.id}>
                                     <Td data-label="Foto">
-                                        <VisitorImage imagePath={p.imagePath} alt={p.completeName} boxSize="48px" />
+                                        <VisitorImage imagePath={p.imagePath} alt={`Foto de ${p.completeName}`} boxSize="48px" expandable />
                                     </Td>
                                     <Td data-label={config.one}>
                                         <div className="font-semibold">{config.label(p)}</div>
@@ -154,8 +154,7 @@ const PersonList = ({ kind }) => {
                                     </Td>
                                     <Td data-label={kind === "militar" ? "Esqd / Seção" : "Local"}>{kind === "militar" ? [p.company, p.section].filter(Boolean).join(" / ") : p.local}</Td>
                                     <Td data-label="Veículos">
-                                        {p.vehicles.map((v) => v.licensePlate).join(", ") || "-"}{" "}
-                                        {p.vehicles.length > 0 && !p.driverLicense && <StatusBadge icon="aviso" colorScheme="warning">CNH pendente</StatusBadge>}
+                                        {p.vehicles.map((v) => v.licensePlate).join(", ") || "-"}
                                     </Td>
                                     <Td textAlign="right" whiteSpace="nowrap">
                                         <RowAction

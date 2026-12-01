@@ -4,7 +4,7 @@ import {
     FaCheck, FaCheckCircle, FaChevronDown, FaClock, FaCog, FaEdit, FaExchangeAlt, FaExclamationTriangle,
     FaFileAlt, FaAddressCard, FaFileExport, FaFileImport, FaTimesCircle, FaUserSlash, FaHome, FaIdCard,
     FaImage, FaInbox, FaInfoCircle, FaMapMarkerAlt, FaPhone, FaPlus, FaPowerOff,
-    FaPrint, FaQrcode, FaRedo, FaSave, FaSearch, FaShieldAlt, FaSignInAlt,
+    FaPrint, FaQrcode, FaRedo, FaSave, FaSearch, FaSearchMinus, FaSearchPlus, FaShieldAlt, FaSignInAlt,
     FaSignOutAlt, FaSyncAlt, FaIdBadge, FaLock, FaTimes, FaTrash, FaUndo, FaUser, 
     FaUserPlus, FaUserShield, FaUserTie, FaUsers,
 } from "react-icons/fa";
@@ -35,6 +35,8 @@ export const ICONS = {
     restaurar: FaRedo,
     novo: FaPlus,
     buscar: FaSearch,
+    aproximar: FaSearchPlus,
+    afastar: FaSearchMinus,
     importar: FaFileImport,
     exportar: FaFileExport,
     imprimir: FaPrint,

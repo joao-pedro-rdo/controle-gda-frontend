@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Controle de Acesso">
+  <path d="M256 64 L416 118 V250 C416 346 350 418 256 452 C162 418 96 346 96 250 V118 Z" fill="#1351b4" stroke="#fff" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M176 262 L234 320 L342 204" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

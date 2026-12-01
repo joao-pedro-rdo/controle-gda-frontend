@@ -164,8 +164,7 @@ const ListVehicles = () => {
                                             {v.owner ? (
                                                 <>
                                                     {v.owner.name} <Badge>{OWNER_LABELS[v.owner.type]}</Badge>{" "}
-                                                    {!v.owner.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}{" "}
-                                                    {v.owner.cnhPending && <StatusBadge icon="aviso" colorScheme="warning">CNH pendente</StatusBadge>}
+                                                    {!v.owner.active && <StatusBadge icon="aviso" colorScheme="warning">Inativo</StatusBadge>}
                                                 </>
                                             ) : (
                                                 <StatusBadge icon="semDono" colorScheme="danger">Sem dono</StatusBadge>

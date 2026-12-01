@@ -19,8 +19,8 @@ BRANDING_DIR="$HTML_DIR/branding"
 OUT="$HTML_DIR/config.js"
 
 DEFAULT_TITLE="Controle de Acesso"
-DEFAULT_LOGO="/img/logo.png"
-DEFAULT_BACKGROUND="/img/bg-cover.png"
+DEFAULT_LOGO="/img/logo-padrao.svg"
+DEFAULT_BACKGROUND="/img/fundo-padrao.svg"
 
 log() { echo "app-config: $*"; }
 

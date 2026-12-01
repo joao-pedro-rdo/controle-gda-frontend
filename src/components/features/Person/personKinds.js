@@ -13,7 +13,6 @@ export const PERSON_KINDS = {
             warName: ["Nome de guerra", "text", true],
             pg: ["P/G", "text", true],
             CPF: ["CPF", "cpf", true],
-            driverLicense: ["CNH", "cnh", false],
             company: ["Esquadrão", "text", false],
             section: ["Seção de lotação", "text", false],
         },
@@ -29,7 +28,6 @@ export const PERSON_KINDS = {
         rules: {
             completeName: ["Nome completo", "name", true],
             CPF: ["CPF", "cpf", true],
-            driverLicense: ["CNH", "cnh", false],
             local: ["Local", "text", false],
         },
     },

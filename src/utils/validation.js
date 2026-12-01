@@ -50,13 +50,13 @@ export function isValidPlate(value) {
 }
 
 // Regras por campo: { campo: [rótulo, tipo, obrigatório] }.
-// Tipos: name, text, longText, cpf, cnh, plate.
+// Tipos: name, text, longText, cpf, plate.
 export function validateFields(data, rules) {
   const errors = [];
   Object.entries(rules).forEach(([field, [label, kind, required]]) => {
     const value = String(data[field] ?? "").trim();
     // Campo de documento com só a máscara ("___.___.___-__") conta como vazio.
-    const isEmptyDocument = (kind === "cpf" || kind === "cnh") && digitsOnly(value) === "";
+    const isEmptyDocument = kind === "cpf" && digitsOnly(value) === "";
     if (!value || isEmptyDocument) {
       if (required) errors.push(`${label} é obrigatório`);
       return;
@@ -75,9 +75,6 @@ export function validateFields(data, rules) {
         break;
       case "cpf":
         if (!isValidCpf(value)) errors.push(`${label} inválido`);
-        break;
-      case "cnh":
-        if (digitsOnly(value).length !== 11) errors.push(`${label} deve ter 11 dígitos`);
         break;
       case "plate":
         if (!isValidPlate(value)) errors.push(`${label} inválida (ABC1234 ou ABC1D23)`);
