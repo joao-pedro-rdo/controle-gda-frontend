@@ -1,4 +1,4 @@
-import { last24Hours, localDateInput, localDayRange, localTimeInput } from "./dates";
+import { last24Hours, localDateInput, localDayRange, localTimeInput, parseLocalDate } from "./dates";
 
 describe("dates", () => {
     it("formata data e hora no fuso local", () => {
@@ -20,5 +20,11 @@ describe("dates", () => {
         expect(new Date(from).getTime()).toBeLessThanOrEqual(date.getTime());
         expect(new Date(to).getTime()).toBeGreaterThan(date.getTime());
         expect(new Date(to).getTime() - new Date(from).getTime()).toBeGreaterThanOrEqual(23 * 3600 * 1000);
+    });
+
+    it("dia de campo de data é lido no fuso local, sem voltar um dia", () => {
+        const date = parseLocalDate("2026-11-30");
+        expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([2026, 10, 30, 0]);
+        expect(localDateInput(parseLocalDate("2026-12-01"))).toBe("2026-12-01");
     });
 });

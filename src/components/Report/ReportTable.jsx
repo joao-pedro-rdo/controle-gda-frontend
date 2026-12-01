@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import styled from 'styled-components';
 import ReportTableRow from './ReportTableRow';
+import { parseLocalDate } from '../../utils/dates';
 
 const SText = styled(Text)`
   display: none;
@@ -59,9 +60,9 @@ const ReportTable = ({ data, dateRange, onCancel }) => {
             Relatório do período
           </h2>
           <p className="text-sm text-gray-600 mt-1">
-            {format(new Date(dateRange.startDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às{' '}
+            {format(parseLocalDate(dateRange.startDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às{' '}
             {dateRange.startTime} até{' '}
-            {format(new Date(dateRange.endDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às{' '}
+            {format(parseLocalDate(dateRange.endDate), "dd 'de' MMMM 'de' yyyy", { locale: ptBR })} às{' '}
             {dateRange.endTime}
           </p>
           <p className="text-sm text-gray-500 mt-1">
@@ -83,8 +84,8 @@ const ReportTable = ({ data, dateRange, onCancel }) => {
             <div className="text-right">
               <p className="text-xs text-gray-500">Período selecionado:</p>
               <p className="text-sm font-medium text-gray-700">
-                {format(new Date(dateRange.startDate), 'dd/MM/yyyy', { locale: ptBR })} {dateRange.startTime} -{' '}
-                {format(new Date(dateRange.endDate), 'dd/MM/yyyy', { locale: ptBR })} {dateRange.endTime}
+                {format(parseLocalDate(dateRange.startDate), 'dd/MM/yyyy', { locale: ptBR })} {dateRange.startTime} -{' '}
+                {format(parseLocalDate(dateRange.endDate), 'dd/MM/yyyy', { locale: ptBR })} {dateRange.endTime}
               </p>
             </div>
           )}
